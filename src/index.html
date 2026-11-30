@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Grade curricular · UFSC Joinville</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+ <div>
+  <h1 id="h1"></h1>
+  <div class="sub" id="sub"></div>
+ </div>
+ <div class="tools"><span class="dd" id="ddc"></span><span class="dd" id="ddg"></span>
+  
+  <button id="bClr">Limpar seleção</button>
+  <button id="bRst">Zerar progresso</button>
+ </div>
+</header>
+<div class="prog"><span id="pt"></span><div class="bar"><i id="pb"></i></div></div>
+<div class="leg">
+ <span><b style="background:#e0605a"></b>pré-requisito direto (vem antes)</span>
+ <span><b style="background:var(--down)"></b>liberada direto por ela (vem depois)</span>
+ <span><b style="background:var(--done)"></b>concluída</span>
+ <span><b style="background:#3b82f6"></b>disponível para cursar</span>
+</div>
+<div id="wrap"><div id="cols"></div></div>
+<div id="info">Selecione uma disciplina.</div>
+<p class="foot" id="foot"></p>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
