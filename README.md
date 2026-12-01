@@ -36,7 +36,7 @@ python3 build.py
 
 O resultado é o `dist/grade.html`, um arquivo único com HTML, CSS e JS embutidos. Dá pra abrir direto no navegador ou publicar em qualquer servidor estático.
 
-## Deploy
+## Deploy :D
 
 Servido por nginx a partir da pasta `dist/`, publicado via Cloudflare Tunnel:
 
