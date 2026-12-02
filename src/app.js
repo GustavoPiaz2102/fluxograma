@@ -6,7 +6,7 @@ const nm=i=>M[i].n;
 function undo(id){done.delete(id);M[id].s.forEach(s=>{if(done.has(s))undo(s)})}
 function doneH(){const g=new Set([...done].filter(i=>G[i]).map(i=>G[i]));return [...done].filter(i=>!G[i]).reduce((a,i)=>a+M[i].h,0)+[...g].reduce((a,x)=>a+gh[x],0)}
 function enforce(){let n=0,ch=true;while(ch){ch=false;const H=doneH();for(const i of done){const c=M[i];if(c.re&&c.re>H-(G[i]?0:c.h)){undo(i);n++;ch=true;break}}}return n}
-function note(c){return c.x.replace(/Exige \d+ h cumpridas[^.]*\.\s*/,"").trim()}
+function note(c){return c.r?c.x.replace(/Exige \d+ h cumpridas[^.]*\.\s*/,"").trim():c.x}
 function reqLine(c){const H=doneH(),q=Math.min(100,Math.round(100*H/c.re));return `<p><b>Horas exigidas:</b> ${c.r} h/a de disciplinas concluídas${c.re<c.r?` (o fluxograma só soma ${c.re} h/a, então libera ao concluir todas as outras)`:""}. Você tem ${H} h/a (${q}%).</p><div class="req"><i style="width:${q}%"></i></div>`}
 function clr(){sel=null;msg="";info.textContent="Selecione uma disciplina.";paint()}
 function pick(id){sel=id;anc=new Set(M[id].p);des=new Set(M[id].s);paint()}
@@ -28,7 +28,7 @@ function load(id,y){
  K.C.forEach(c=>M[c[0]]={id:c[0],n:c[1],f:c[2],h:c[3],p:c[4]?c[4].split(","):[],x:c[5]||"",s:[]});
  Object.values(M).forEach(c=>c.p.forEach(p=>M[p].s.push(c.id)));
  gh={};Object.values(M).forEach(c=>{if(G[c.id])gh[G[c.id]]=Math.max(gh[G[c.id]]||0,c.h)});
- Object.values(M).forEach(c=>{const m=/Exige (\d+) h/.exec(c.x);c.r=m?+m[1]:0;c.re=c.r;if(c.r){const ex=new Set([c.id]);(function w(i){M[i].s.forEach(s=>{if(!ex.has(s)){ex.add(s);w(s)}})})(c.id);let H=0;const gs=new Set();Object.values(M).forEach(z=>{if(ex.has(z.id))return;if(G[z.id])gs.add(G[z.id]);else H+=z.h});gs.forEach(g=>H+=gh[g]);c.re=Math.min(c.r,H)}});
+ Object.values(M).forEach(c=>{const m=/Exige (\d+) h/.exec(c.x);c.r=(m&&/^Estágio/.test(c.n))?+m[1]:0;c.re=c.r;if(c.r){const ex=new Set([c.id]);(function w(i){M[i].s.forEach(s=>{if(!ex.has(s)){ex.add(s);w(s)}})})(c.id);let H=0;const gs=new Set();Object.values(M).forEach(z=>{if(ex.has(z.id))return;if(G[z.id])gs.add(G[z.id]);else H+=z.h});gs.forEach(g=>H+=gh[g]);c.re=Math.min(c.r,H)}});
  const ng=Object.values(M).filter(c=>!G[c.id]);
  T=ng.reduce((a,c)=>a+c.h,0)+Object.values(gh).reduce((a,h)=>a+h,0);N=ng.length+Object.keys(gh).length;
  let d=[];try{d=JSON.parse(lsGet(K.key)||"[]")}catch(e){}
