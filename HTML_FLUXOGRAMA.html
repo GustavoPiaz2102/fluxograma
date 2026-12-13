@@ -3,146 +3,49 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
-<link rel="icon" href="data:,">
-<title>Fluxograma + MatrUFSC · UFSC Joinville</title>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<title>Grade curricular · UFSC Joinville</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#eef2f6;--card:#fff;--text:#14213a;--muted:#5d6b82;--line:#c9d3df;--up:#0b7a8f;--down:#d9780f;--done:#2e8b57;--avail:#3b82f6;--plan:#7c3aed;--danger:#d64541;--sel:#14213a;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1624;--card:#18223a;--text:#e6ecf5;--muted:#93a1ba;--line:#2b3957;--up:#3cc3d9;--down:#f0a04b;--done:#4cc287;--avail:#60a5fa;--plan:#b794f6;--danger:#f0807c;--sel:#e6ecf5;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0f1624;--card:#18223a;--text:#e6ecf5;--muted:#93a1ba;--line:#2b3957;--up:#3cc3d9;--down:#f0a04b;--done:#4cc287;--avail:#60a5fa;--plan:#b794f6;--danger:#f0807c;--sel:#e6ecf5;color-scheme:dark}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#eef2f6;--card:#fff;--text:#14213a;--muted:#5d6b82;--line:#c9d3df;--up:#0b7a8f;--down:#d9780f;--done:#2e8b57;--sel:#14213a;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1624;--card:#18223a;--text:#e6ecf5;--muted:#93a1ba;--line:#2b3957;--up:#3cc3d9;--down:#f0a04b;--done:#4cc287;--sel:#e6ecf5;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1624;--card:#18223a;--text:#e6ecf5;--muted:#93a1ba;--line:#2b3957;--up:#3cc3d9;--down:#f0a04b;--done:#4cc287;--sel:#e6ecf5;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 "IBM Plex Sans",system-ui,sans-serif;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
-button,select,input{font:inherit}
-button{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:7px 11px;cursor:pointer;min-height:36px}
-button:hover:not(:disabled){border-color:var(--muted)}
-button:disabled{opacity:.45;cursor:not-allowed}
-button.primary{background:var(--plan);border-color:var(--plan);color:#fff;font-weight:600}
-button.donebtn{background:var(--done);border-color:var(--done);color:#fff;font-weight:600}
-button:focus-visible,.c:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--up);outline-offset:2px}
-select{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:7px 8px;min-height:36px;max-width:100%}
-header{padding:16px 16px 8px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;max-width:1400px;margin:0 auto}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.4 "IBM Plex Sans",system-ui,sans-serif}
+header{padding:16px 16px 8px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
 h1{font-size:20px;font-weight:600;margin:0}
-.sub{color:var(--muted);font-size:13px;margin-top:2px;max-width:64ch}
-.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.tools label{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:2px}
-.prog{padding:0 16px 6px;font-size:13px;color:var(--muted);max-width:1400px;margin:0 auto}
+.sub{color:var(--muted);font-size:13px;margin-top:2px;max-width:60ch}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:6px 10px;cursor:pointer}
+button:focus-visible,.c:focus-visible{outline:2px solid var(--up);outline-offset:2px}
+.prog{padding:0 16px 8px;font-size:13px;color:var(--muted)}
 .bar{height:6px;background:var(--line);border-radius:3px;margin-top:4px;overflow:hidden;max-width:420px}
 .bar i{display:block;height:100%;background:var(--done);width:0;transition:width .3s}
-.plansum{color:var(--plan);font-weight:600}
-.tabs{position:sticky;top:0;z-index:20;background:var(--bg);padding:8px 16px 0;max-width:1400px;margin:0 auto}
-.tabs .row{display:flex;gap:6px;border-bottom:2px solid var(--line)}
-.tab{border:1px solid var(--line);border-bottom:0;border-radius:8px 8px 0 0;padding:9px 16px;font-weight:600;background:transparent;color:var(--muted);min-height:42px}
-.tab[aria-selected="true"]{background:var(--card);color:var(--text);box-shadow:inset 0 3px 0 var(--plan)}
-.tab .badge{background:var(--plan);color:#fff;border-radius:999px;padding:0 7px;font-size:12px;margin-left:6px}
-main{max-width:1400px;margin:0 auto}
-section[hidden]{display:none}
-.leg{padding:12px 16px 8px;display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.leg{padding:0 16px 8px;display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
 .leg b{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
-#wrap{overflow:auto;padding:8px 16px 16px;position:relative;-webkit-overflow-scrolling:touch}
-#cols{position:relative;display:flex;gap:36px;width:max-content}
-.col{width:172px;flex:none}
+#wrap{overflow:auto;padding:8px 16px 16px;position:relative}
+#cols{position:relative;display:flex;gap:44px;width:max-content}
+.col{width:170px}
 .ph{font-weight:600;font-size:13px;padding:0 2px 6px;border-bottom:2px solid var(--line);margin-bottom:10px}
-.pb{margin-top:6px;font-size:12px;padding:4px 8px;min-height:32px}
+.pb{margin-top:6px;font-size:12px;padding:3px 8px}
 .ph span{display:block;color:var(--muted);font-weight:400;font-size:11px}
-.c{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:6px;padding:7px 8px;margin-bottom:10px;cursor:pointer;transition:opacity .15s,border-color .15s;position:relative}
+.c{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:6px;padding:7px 8px;margin-bottom:10px;cursor:pointer;transition:opacity .15s,border-color .15s}
 .c small{display:block;color:var(--muted);font-size:11px}
 .c.ok{border-left-color:var(--done);background:color-mix(in srgb,var(--done) 26%,var(--card))}
-.c.ok .n::before{content:"✓ ";color:var(--done);font-weight:700}
-.c.av:not(.up):not(.down):not(.sel){border-left-color:var(--avail);background:color-mix(in srgb,var(--avail) 22%,var(--card))}
-.c.planned{box-shadow:inset 0 0 0 2px var(--plan)}
-.c .tag[hidden]{display:none}
-.c .tag{display:inline-block;background:var(--plan);color:#fff;font-size:10px;font-weight:700;border-radius:999px;padding:1px 7px;margin-top:5px}
+.c.ok .n::before{content:"✓ ";color:var(--done)}
+.c.av:not(.up):not(.down):not(.sel){border-left-color:#3b82f6;background:color-mix(in srgb,#3b82f6 24%,var(--card))}
 .dim{opacity:.3}
 .up{border-color:#e0605a;border-left-color:#e0605a;background:color-mix(in srgb,#e0605a 22%,var(--card))}
 .down{border-color:var(--down);border-left-color:var(--down);background:color-mix(in srgb,var(--down) 26%,var(--card))}
 .sel{border-color:var(--sel);box-shadow:0 0 0 2px var(--sel)}
-.c.planned.sel{box-shadow:0 0 0 2px var(--sel),inset 0 0 0 2px var(--plan)}
-.rq{display:block;height:4px;background:var(--line);border-radius:2px;margin-top:6px;overflow:hidden}
-.rq i{display:block;height:100%;width:0;background:var(--avail);transition:width .3s}
-.rq.full i{background:var(--done)}
-.c.ok .rq{display:none}
-.c.lk .n::before{content:"🔒 "}
-.req{height:8px;background:var(--line);border-radius:4px;overflow:hidden;max-width:420px}
-.req i{display:block;height:100%;background:var(--avail)}
-.panel{margin:0 16px 14px;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:10px}
-#info{max-width:860px;min-height:72px}
-#info h2{margin:0 0 4px;font-size:17px}
-#info p{margin:5px 0;color:var(--muted)}
-#info b{color:var(--text);font-weight:600}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.warn{color:var(--down)!important;font-weight:600}
-.err{color:var(--danger)!important;font-weight:600}
-table.turmas{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}
-table.turmas th{text-align:left;color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.04em;padding:4px 6px;border-bottom:1px solid var(--line)}
-table.turmas td{padding:6px;border-bottom:1px solid var(--line);vertical-align:top}
-.st{display:inline-block;font-size:11px;font-weight:600;border-radius:999px;padding:1px 7px;background:color-mix(in srgb,var(--down) 25%,var(--card));color:var(--text)}
-.st.mine{background:color-mix(in srgb,var(--done) 30%,var(--card))}
-.dd{position:relative;display:inline-block}
-.ddb{font-weight:600}
-.ddb i{font-style:normal;font-size:11px;margin-left:4px}
-.ddm{position:absolute;left:0;top:calc(100% + 4px);z-index:30;min-width:100%;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:4px;box-shadow:0 4px 14px rgba(0,0,0,.18);max-height:60vh;overflow:auto}
-.ddm[hidden]{display:none}
-.ddm button{border:0;text-align:left;background:transparent;white-space:nowrap}
-.ddm button:hover:not(:disabled),.ddm button[aria-selected="true"]{background:color-mix(in srgb,var(--avail) 22%,var(--card))}
-.ddm button:disabled{opacity:.45;cursor:not-allowed}
-/* --- simulador --- */
-.simtools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:14px 16px 4px}
-.simtools .sp{flex:1}
-.chk{display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:var(--card);cursor:pointer;min-height:36px}
-.chk input{width:18px;height:18px;accent-color:var(--plan);margin:0}
-.searchbox{padding:10px 16px 0}
-.searchbox input{width:100%;max-width:640px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--text);min-height:44px}
-#results{margin:8px 16px 0;max-width:860px}
-#results:empty{display:none}
-.res{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:9px 12px;background:var(--card);border:1px solid var(--line);border-radius:8px;margin-bottom:6px}
-.res small{display:block;color:var(--muted)}
-.res .acts{display:flex;gap:6px;flex:none}
-.simgrid{display:grid;grid-template-columns:minmax(320px,460px) 1fr;gap:14px;padding:14px 16px;align-items:start}
-.simgrid .panel{margin:0;min-width:0}
-.simgrid>*{min-width:0}
-.simgrid h2{margin:0 0 8px;font-size:16px}
-.planitem{border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:10px}
-.planitem .head{display:flex;gap:8px;align-items:start;justify-content:space-between}
-.planitem .head b{font-size:14px}
-.planitem .head small{display:block;color:var(--muted)}
-.dot{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:7px;vertical-align:-1px}
-.rm{padding:4px 9px;min-height:32px;font-size:12px;flex:none}
-.tlist{margin-top:8px;display:flex;flex-direction:column;gap:2px}
-.tlist label{display:flex;gap:8px;align-items:flex-start;padding:7px 8px;border-radius:6px;cursor:pointer}
-.tlist label:hover{background:color-mix(in srgb,var(--avail) 12%,var(--card))}
-.tlist input{width:18px;height:18px;accent-color:var(--plan);margin:2px 0 0;flex:none}
-.tlist small{display:block;color:var(--muted)}
-.tlist .off{opacity:.45}
-.pager{display:flex;gap:10px;align-items:center;justify-content:center;padding:4px 0 10px;font-weight:600}
-.pager button{min-width:44px;font-size:17px}
-#gridwrap{overflow:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:8px;background:var(--card)}
-#week{display:grid;grid-template-columns:46px repeat(6,minmax(116px,1fr));min-width:760px}
-#week .dh{font-weight:700;text-align:center;padding:8px 4px;border-bottom:1px solid var(--line);font-size:13px}
-#week .dh small{display:block;color:var(--muted);font-weight:400}
-.tcol{position:relative;border-right:1px solid var(--line)}
-.dcol{position:relative;border-right:1px solid var(--line);background:repeating-linear-gradient(to bottom,transparent 0,transparent 41px,color-mix(in srgb,var(--line) 55%,transparent) 41px,color-mix(in srgb,var(--line) 55%,transparent) 42px)}
-.dcol:last-child{border-right:0}
-.tlab{position:absolute;right:6px;transform:translateY(-50%);font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums}
-.blk{position:absolute;left:3px;right:3px;border-radius:6px;padding:4px 6px;font-size:11px;line-height:1.25;color:#fff;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.25)}
-.blk b{display:block;font-size:11px}
-.blk span{opacity:.92}
-.empty{color:var(--muted);padding:14px 4px}
-.foot{margin:6px 16px 26px;color:var(--muted);font-size:12px;max-width:900px}
-.foot a{color:var(--up)}
-@media (max-width:900px){.simgrid{grid-template-columns:1fr}}
-@media (max-width:560px){
- header{padding:12px 12px 6px}h1{font-size:18px}
- .prog,.leg{padding-left:12px;padding-right:12px}
- #wrap{padding:8px 12px 14px}
- .panel{margin:0 12px 12px}
- .tabs{padding:8px 12px 0}.tab{flex:1;padding:9px 6px}
- .simtools,.searchbox{padding-left:12px;padding-right:12px}
- #results{margin-left:12px;margin-right:12px}
- .simgrid{padding:12px}
- table.turmas{font-size:12px}table.turmas td,table.turmas th{padding:5px 4px}
- .tools{width:100%}.tools .dd{flex:1}.tools .ddb{width:100%}
-}
+#info{margin:0 16px 12px;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:8px;max-width:760px;min-height:72px}
+#info h2{margin:0 0 4px;font-size:16px}
+#info p{margin:4px 0;color:var(--muted)}
+#info b{color:var(--text);font-weight:500}
+.foot{margin:0 16px 20px;color:var(--muted);font-size:12px;max-width:760px}
+.dd{position:relative;display:inline-block}.ddb{font-weight:500}.ddb i{font-style:normal;font-size:11px;margin-left:4px}.ddm{position:absolute;left:0;top:calc(100% + 4px);z-index:5;min-width:100%;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:4px;box-shadow:0 4px 14px rgba(0,0,0,.18)}.ddm[hidden]{display:none}.ddm button{border:0;text-align:left;background:transparent;white-space:nowrap}.ddm button:hover:not(:disabled),.ddm button[aria-selected="true"]{background:color-mix(in srgb,#3b82f6 22%,var(--card))}.ddm button:disabled{opacity:.45;cursor:not-allowed}
+.rq{display:block;height:4px;background:var(--line);border-radius:2px;margin-top:6px;overflow:hidden}.rq i{display:block;height:100%;width:0;background:#3b82f6;transition:width .3s}.rq.full i{background:var(--done)}.c.ok .rq{display:none}.c.lk .n::before{content:"🔒 "}.req{height:8px;background:var(--line);border-radius:4px;overflow:hidden;max-width:420px}.req i{display:block;height:100%;background:#3b82f6}
 </style>
 </head>
 <body>
@@ -151,62 +54,22 @@ table.turmas td{padding:6px;border-bottom:1px solid var(--line);vertical-align:t
   <h1 id="h1"></h1>
   <div class="sub" id="sub"></div>
  </div>
- <div class="tools">
-  <span class="dd" id="ddc"></span><span class="dd" id="ddg"></span>
-  <button id="bTheme" title="Alternar tema claro/escuro">Tema</button>
+ <div class="tools"><span class="dd" id="ddc"></span><span class="dd" id="ddg"></span>
+  
   <button id="bClr">Limpar seleção</button>
   <button id="bRst">Zerar progresso</button>
  </div>
 </header>
-<div class="prog"><span id="pt"></span> · <span class="plansum" id="planSum"></span><div class="bar"><i id="pb"></i></div></div>
-<nav class="tabs" aria-label="Abas"><div class="row" role="tablist">
- <button class="tab" id="tabFlux" role="tab" aria-selected="true">Fluxograma</button>
- <button class="tab" id="tabSim" role="tab" aria-selected="false">Simular matrícula<span class="badge" id="simBadge" hidden>0</span></button>
-</div></nav>
-<main>
-<section id="secFlux" role="tabpanel">
- <div class="leg">
-  <span><b style="background:#e0605a"></b>pré-requisito direto (vem antes)</span>
-  <span><b style="background:var(--down)"></b>liberada direto por ela (vem depois)</span>
-  <span><b style="background:var(--done)"></b>concluída</span>
-  <span><b style="background:var(--avail)"></b>disponível para cursar</span>
-  <span><b style="background:var(--plan)"></b>na simulação de matrícula</span>
- </div>
- <div id="wrap"><div id="cols"></div></div>
- <div id="info" class="panel">Selecione uma disciplina.</div>
-</section>
-<section id="secSim" role="tabpanel" hidden>
- <div class="simtools">
-  <button id="bAvail" class="primary">Montar com as disponíveis</button>
-  <label class="chk"><input type="checkbox" id="chkMine" checked> Só turmas do meu curso</label>
-  <label class="chk"><input type="checkbox" id="chkRooms"> Mostrar salas</label>
-  <span class="sp"></span>
-  <button id="bCopy">Copiar código do plano</button>
-  <button id="bImg">Exportar imagem</button>
-  <button id="bClearPlan">Limpar plano</button>
- </div>
- <div class="searchbox">
-  <input id="search" type="search" placeholder="Buscar disciplina para adicionar (código ou nome) — ex.: EMB5641, controle, optativa…" autocomplete="off">
- </div>
- <div id="results"></div>
- <div id="simMsg" style="padding:8px 16px 0"></div>
- <div class="simgrid">
-  <div class="panel">
-   <h2>Disciplinas do plano <span id="planCredits" style="color:var(--muted);font-weight:400;font-size:13px"></span></h2>
-   <div id="planList"></div>
-   <p class="empty" id="planHint">Desmarque uma turma para excluí-la das combinações (professor, horário ou vagas que você não quer).</p>
-  </div>
-  <div class="panel">
-   <h2>Grade do semestre <span id="gridSem" style="color:var(--muted);font-weight:400;font-size:13px"></span></h2>
-   <div class="pager"><button id="pgPrev" aria-label="Combinação anterior">‹</button><span id="pgInfo">—</span><button id="pgNext" aria-label="Próxima combinação">›</button></div>
-   <div id="gridwrap"><div id="week"></div></div>
-   <div id="gridMsg"></div>
-  </div>
- </div>
-</section>
-</main>
+<div class="prog"><span id="pt"></span><div class="bar"><i id="pb"></i></div></div>
+<div class="leg">
+ <span><b style="background:#e0605a"></b>pré-requisito direto (vem antes)</span>
+ <span><b style="background:var(--down)"></b>liberada direto por ela (vem depois)</span>
+ <span><b style="background:var(--done)"></b>concluída</span>
+ <span><b style="background:#3b82f6"></b>disponível para cursar</span>
+</div>
+<div id="wrap"><div id="cols"></div></div>
+<div id="info">Selecione uma disciplina.</div>
 <p class="foot" id="foot"></p>
-<p class="foot" id="foot2"></p>
 <script>
 const COURSES={
 meca:{label:"Mecatrônica",g:{"2016":{curr:"20161",key:"mecdone",title:"Engenharia Mecatrônica · UFSC Joinville",G:{},C:[
@@ -1133,483 +996,83 @@ civil:{label:"Civil de Infraestrutura",g:{"2016":{curr:"20161",key:"civ16done",t
  foot:"Disciplinas obrigatórias das fases 1 a 10. Faltam no fluxograma: 72 h/a de optativas, 36 h/a de Atividades Complementares e 450 h/a de extensão (108 h/a já estão nas disciplinas marcadas com EXT; as outras 342 h/a são atividades de extensão). As exigências de horas aparecem no detalhe. Seu progresso fica salvo neste navegador."}}}
 };
 const YEARS=["2016","2025"];
-
 </script>
 <script>
-const SNAPSHOT_20271={"campus":"JOI","data_extracao":"11/12/26 - 23:07","cursos":{"601":"CIÊNCIA E TECNOLOGIA [Campus de Joinville]","602":"ENGENHARIA AEROESPACIAL [Campus Joinville]","603":"ENGENHARIA AUTOMOTIVA [Campus Joinville]","604":"ENGENHARIA FERROVIÁRIA E METROVIÁRIA [Campus Joinville]","605":"ENGENHARIA MECATRÔNICA [Campus Joinville]","606":"ENGENHARIA NAVAL [Campus Joinville]","607":"ENGENHARIA CIVIL DE INFRAESTRUTURA [Campus Joinville]","608":"ENGENHARIA DE TRANSPORTES E LOGÍSTICA [Campus Joinville]"},"disciplinas":[["EMB5001","Cálculo Diferencial e Integral I",[["01601",72,30,0,0,30,0,["3.1330-2 / CTJ-U106","5.0820-2 / CTJ-U105"],["César Augusto Bortot"],601,"Bloqueada (inativa)"],["01602",72,50,0,0,50,0,["2.1010-2 / CTJ-U110","4.1010-2 / CTJ-U108"],["Diogo Nardelli Siebert"],602,"Bloqueada (inativa)"],["01603",72,25,0,0,25,0,["3.1010-2 / CTJ-U107","6.1330-2 / CTJ-U107"],["Rafael Machado Casali"],603,"Bloqueada (inativa)"],["01604",72,20,0,0,20,0,["3.1330-2 / CTJ-U106","5.0820-2 / CTJ-U105"],["César Augusto Bortot"],604,"Bloqueada (inativa)"],["01605",72,25,0,0,25,0,["3.1010-2 / CTJ-U107","6.1330-2 / CTJ-U107"],["Rafael Machado Casali"],605,"Bloqueada (inativa)"],["01606",72,50,0,0,50,0,["2.1010-2 / CTJ-U109","6.0820-2 / CTJ-U202"],["César Augusto Bortot"],606,"Bloqueada (inativa)"],["01607",72,25,0,0,25,0,["2.1010-2 / CTJ-U102","5.1010-2 / CTJ-U106"],["Alexandre Mikowski"],607,"Bloqueada (inativa)"],["01608",72,25,0,0,25,0,["2.1010-2 / CTJ-U102","5.1010-2 / CTJ-U106"],["Alexandre Mikowski"],608,"Bloqueada (inativa)"],["99601G",72,50,0,0,50,0,["4.1330-2 / CTJ-U108","6.0820-2 / CTJ-U109"],["Eduardo de Carli da Silva"],601,null],["99602G",72,50,0,0,50,0,["2.1330-2 / CTJ-U109","6.1010-2 / CTJ-U105"],["Alexandre Mikowski"],602,null]]],["EMB5005","Geometria Analítica",[["01601",72,30,0,0,30,0,["4.1010-2 / CTJ-U104","6.1010-2 / CTJ-U103"],["Alexandre Miers Zabot"],601,"Bloqueada (inativa)"],["01602",72,50,0,0,50,0,["4.0820-2 / CTJ-U104","6.0820-2 / CTJ-U105"],["Rafael Machado Casali"],602,"Bloqueada (inativa)"],["01603",72,25,0,0,25,0,["3.0820-2 / CTJ-U110","5.1010-2 / CTJ-U102"],["Victor Simoes Barbosa"],603,"Bloqueada (inativa)"],["01604",72,20,0,0,20,0,["4.1010-2 / CTJ-U104","6.1010-2 / CTJ-U103"],["Alexandre Miers Zabot"],604,"Bloqueada (inativa)"],["01605",72,25,0,0,25,0,["3.0820-2 / CTJ-U110","5.1010-2 / CTJ-U102"],["Victor Simoes Barbosa"],605,"Bloqueada (inativa)"],["01606",72,50,0,0,50,0,["3.1010-2 / CTJ-U213","5.1010-2 / CTJ-U108"],["Susie Cristine Keller"],606,"Bloqueada (inativa)"],["01607",72,25,0,0,25,0,["2.1330-2 / CTJ-U106","5.0820-2 / CTJ-U213"],["Susie Cristine Keller"],607,"Bloqueada (inativa)"],["01608",72,25,0,0,25,0,["2.1330-2 / CTJ-U106","5.0820-2 / CTJ-U213"],["Susie Cristine Keller"],608,"Bloqueada (inativa)"],["99601G",72,50,0,0,50,0,["2.1510-2 / CTJ-U101","5.1510-2 / CTJ-U102"],["Thales Maier de Souza"],601,null],["99602G",72,50,0,0,50,0,["2.0820-2 / CTJ-U110","5.0820-2 / CTJ-U103"],["Thales Maier de Souza"],602,null]]],["EMB5007","Álgebra Linear",[["02601G",72,35,0,0,35,0,["2.1010-2 / CTJ-U208","6.0820-2 / CTJ-U208"],["Susie Cristine Keller"],601,null],["02603",72,25,0,0,25,0,["2.1510-2 / CTJ-U105","5.1330-2 / CTJ-U108"],["Victor Simoes Barbosa"],603,null],["02604",72,15,0,0,15,0,["2.1010-2 / CTJ-U208","6.0820-2 / CTJ-U208"],["Susie Cristine Keller"],604,null],["02605",72,25,0,0,25,0,["2.1510-2 / CTJ-U105","5.1330-2 / CTJ-U108"],["Victor Simoes Barbosa"],605,null],["02607",72,25,0,0,25,0,["2.1330-2 / CTJ-U105","4.1330-2 / CTJ-U208"],["Rafael Machado Casali"],607,null],["02608",72,25,0,0,25,0,["2.1330-2 / CTJ-U105","4.1330-2 / CTJ-U208"],["Rafael Machado Casali"],608,null]]],["EMB5009","Termodinâmica",[["04601G",72,15,0,0,15,0,["4.1330-2 / CTJ-U213","6.0820-2 / CTJ-U210"],["Maria Simone Kugeratski Souza"],601,null],["04603",72,25,0,0,25,0,["4.1330-2 / CTJ-U213","6.0820-2 / CTJ-U210"],["Maria Simone Kugeratski Souza"],603,null],["04604",72,10,0,0,10,0,["4.1330-2 / CTJ-U213","6.0820-2 / CTJ-U210"],["Maria Simone Kugeratski Souza"],604,null]]],["EMB5011","Estática",[["03601G",72,15,0,0,15,0,["2.0820-2 / CTJ-U107","6.1010-2 / CTJ-U108"],["Luis Orlando Emerich dos Santos"],601,null],["03602",72,35,0,0,35,0,["2.0820-2 / CTJ-U107","6.1010-2 / CTJ-U108"],["Luis Orlando Emerich dos Santos"],602,null],["03603",72,25,0,0,25,0,["2.1330-2 / CTJ-U213","4.0820-2 / CTJ-U211"],["Rafael Gallina Delatorre"],603,null],["03604",72,5,0,0,5,0,["2.1010-2 / CTJ-U111","5.1010-2 / CTJ-U213"],["Rafael Gallina Delatorre"],604,null],["03605",72,20,0,0,20,0,["2.1330-2 / CTJ-U213","4.0820-2 / CTJ-U211"],["Rafael Gallina Delatorre"],605,null],["03607",72,20,0,0,20,0,["2.1010-2 / CTJ-U111","5.1010-2 / CTJ-U213"],["Rafael Gallina Delatorre"],607,null],["03608",72,25,0,0,25,0,["2.1010-2 / CTJ-U111","5.1010-2 / CTJ-U213"],["Rafael Gallina Delatorre"],608,null]]],["EMB5012","Desenho e Modelagem Geométrica",[["02601",54,20,0,0,20,0,["2.0910-3 / CTJ-U201"],["Erick Cardoso Costa"],601,null],["02603",54,35,0,0,35,0,["4.1330-3 / CTJ-U201"],["Carlos Mauricio Sacchelli"],603,null],["02604",54,10,0,0,10,0,["4.1330-3 / CTJ-U201"],["Carlos Mauricio Sacchelli"],604,null],["02605",54,25,0,0,25,0,["2.0910-3 / CTJ-U201"],["Erick Cardoso Costa"],605,null]]],["EMB5014","Séries e Equações Diferenciais",[["04603",72,25,0,0,25,0,["3.1010-2 / CTJ-U208","6.1010-2 / CTJ-U104"],["Diogo Londero da Silva"],603,null],["04604",72,5,0,0,5,0,["3.1010-2 / CTJ-U208","6.1010-2 / CTJ-U104"],["Diogo Londero da Silva"],604,null],["04605",72,25,0,0,25,0,["3.1010-2 / CTJ-U208","6.1010-2 / CTJ-U104"],["Diogo Londero da Silva"],605,null],["04608",72,20,0,0,20,0,["3.1510-2 / CTJ-U208","6.1010-2 / CTJ-U208"],["Carla Regina Kuss Ferreira"],608,null],["05607",72,20,0,0,20,0,["3.1510-2 / CTJ-U208","6.1010-2 / CTJ-U208"],["Carla Regina Kuss Ferreira"],607,null]]],["EMB5016","Cálculo Numérico",[["03602",72,35,0,0,35,0,["3.1010-2 / CTJ-U216","5.0820-2 / CTJ-U201"],["Luiz Gustavo Cordeiro"],602,null],["03603",72,25,0,0,25,0,["2.1010-2 / CTJ-U104","5.1010-2 / CTJ-U201"],["Thales Maier de Souza"],603,null],["03604",72,5,0,0,5,0,["3.1010-2 / CTJ-U216","4.0820-2 / CTJ-U201"],["Luiz Gustavo Cordeiro"],604,null],["03605",72,25,0,0,25,0,["2.1010-2 / CTJ-U104","5.1010-2 / CTJ-U201"],["Thales Maier de Souza"],605,null],["03606",72,30,0,0,30,0,["3.1010-2 / CTJ-U216","4.0820-2 / CTJ-U201"],["Luiz Gustavo Cordeiro"],606,null],["03607",72,25,0,0,25,0,["4.0820-2 / CTJ-U107","6.0820-2 / CTJ-U201"],["Diogo Nardelli Siebert"],607,null],["03608",72,25,0,0,25,0,["4.0820-2 / CTJ-U107","6.0820-2 / CTJ-U201"],["Diogo Nardelli Siebert"],608,null]]],["EMB5017","Mecânica dos Fluidos",[["05601G",72,15,0,0,15,0,["3.1010-2 / CTJ-U104","5.0820-2 / CTJ-U104"],["Rafael Gigena Cuenca"],601,null],["05602",72,30,0,0,30,0,["3.1010-2 / CTJ-U104","5.0820-2 / CTJ-U104"],["Rafael Gigena Cuenca"],602,null],["05603",72,25,0,0,25,0,["3.0820-2 / CTJ-U213","5.1330-2 / CTJ-U104"],["Ernane Silva"],603,null],["05604",72,5,0,0,5,0,["3.1010-2 / CTJ-U104","5.0820-2 / CTJ-U104"],["Rafael Gigena Cuenca"],604,null],["05606",72,25,0,0,25,0,["3.0820-2 / CTJ-U213","5.1330-2 / CTJ-U104"],["Ernane Silva"],606,null]]],["EMB5021","Mecânica dos Sólidos I",[["04602G",72,20,0,0,20,0,["3.0820-2 / CTJ-U104","6.0820-2 / CTJ-U107"],["Antonio de Assis Brito Neto"],602,null],["04603",72,20,0,0,20,0,["2.1010-2 / CTJ-U210","4.0820-2 / CTJ-U202"],["Antonio de Assis Brito Neto"],603,null],["04604",72,5,0,0,5,0,["2.1010-2 / CTJ-U210","4.0820-2 / CTJ-U202"],["Antonio de Assis Brito Neto"],604,null],["04606G",72,25,0,0,25,0,["2.1010-2 / CTJ-U210","4.0820-2 / CTJ-U202"],["Antonio de Assis Brito Neto"],606,null],["04607",72,15,0,0,15,0,["3.0820-2 / CTJ-U104","6.0820-2 / CTJ-U107"],["Antonio de Assis Brito Neto"],607,null],["04608",72,15,0,0,15,0,["3.0820-2 / CTJ-U104","6.0820-2 / CTJ-U107"],["Antonio de Assis Brito Neto"],608,null]]],["EMB5022","Ciência dos Materiais",[["02601",72,10,0,0,10,0,["2.1330-2 / CTJ-U108","5.1010-2 / CTJ-U101"],["Viviane Lilian Soethe Parucker"],601,null],["02601G",72,20,0,0,20,0,["2.1330-2 / CTJ-U108","5.1010-2 / CTJ-U101"],["Viviane Lilian Soethe Parucker"],601,null],["02604",72,10,0,0,10,0,["2.1330-2 / CTJ-U108","5.1010-2 / CTJ-U101"],["Viviane Lilian Soethe Parucker"],604,null],["02607",72,15,0,0,15,0,["3.1510-2 / CTJ-U105","5.1330-2 / CTJ-U202"],["Wagner Maurício Pachekoski"],607,null],["02608",72,25,0,0,25,0,["3.1510-2 / CTJ-U105","5.1330-2 / CTJ-U202"],["Wagner Maurício Pachekoski"],608,null],["03603",72,20,0,0,20,0,["4.1330-2 / CTJ-U104","6.0820-2 / CTJ-U211"],["Gabriel Benedet Dutra"],603,null],["04605",72,20,0,0,20,0,["4.1330-2 / CTJ-U104","6.0820-2 / CTJ-U211"],["Gabriel Benedet Dutra"],605,null]]],["EMB5026","Ergonomia e Segurança",[["06603",36,20,0,0,20,0,["2.1510-2 / CTJ-U106"],["Andrea Holz Pfutzenreuter"],603,null]]],["EMB5029","Cálculo Diferencial e Integral II",[["02601",72,30,0,0,30,0,["3.1510-2 / CTJ-U210","5.1510-2 / CTJ-U211"],["Romulo Alberto Castillo Cardenas"],601,null],["02601G",72,50,0,0,50,0,["4.1010-2 / CTJ-U213","6.1010-2 / CTJ-U110"],["Eduardo de Carli da Silva"],601,null],["02603",72,25,0,0,25,0,["3.1010-2 / CTJ-U109","5.1510-2 / CTJ-U106"],["César Augusto Bortot"],603,null],["02604",72,15,0,0,15,0,["3.1510-2 / CTJ-U210","5.1510-2 / CTJ-U211"],["Romulo Alberto Castillo Cardenas"],604,null],["02605",72,25,0,0,25,0,["3.1010-2 / CTJ-U109","5.1510-2 / CTJ-U106"],["César Augusto Bortot"],605,null],["02607",72,20,0,0,20,0,["2.1510-2 / CTJ-U213","4.1510-2 / CTJ-U108"],["Eduardo de Carli da Silva"],607,null],["02608",72,25,0,0,25,0,["2.1510-2 / CTJ-U213","4.1510-2 / CTJ-U108"],["Eduardo de Carli da Silva"],608,null]]],["EMB5030","Cálculo Vetorial",[["03602",72,30,0,0,30,0,["2.1330-2 / CTJ-U216","4.1010-2 / CTJ-U216"],["Roberto Simoni"],602,null],["03603",72,25,0,0,25,0,["3.1010-2 / CTJ-U110","6.1010-2 / CTJ-U213"],["Victor Simoes Barbosa"],603,null],["03604",72,10,0,0,10,0,["3.0820-2 / CTJ-U208","5.0820-2 / CTJ-U208"],["Roberto Simoni"],604,null],["03605",72,25,0,0,25,0,["3.1010-2 / CTJ-U110","6.1010-2 / CTJ-U213"],["Victor Simoes Barbosa"],605,null],["03606",72,30,0,0,30,0,["2.1330-2 / CTJ-U216","4.1010-2 / CTJ-U216"],["Roberto Simoni"],606,null],["03607",72,10,0,0,10,0,["3.0820-2 / CTJ-U208","5.0820-2 / CTJ-U208"],["Roberto Simoni"],607,null],["03608",72,25,0,0,25,0,["3.0820-2 / CTJ-U208","5.0820-2 / CTJ-U208"],["Roberto Simoni"],608,null]]],["EMB5032","Avaliação de Impactos Ambientais",[["06606",36,15,0,0,15,0,["6.1010-2 / CTJ-U107"],["Amanara Potykytã de Sousa Dias Vieira"],606,null],["07605",36,20,0,0,20,0,["6.1010-2 / CTJ-U107"],["Amanara Potykytã de Sousa Dias Vieira"],605,null],["09602",36,15,0,0,15,0,["6.1010-2 / CTJ-U107"],["Amanara Potykytã de Sousa Dias Vieira"],602,null]]],["EMB5036","Química para engenharia",[["01601",72,30,0,0,30,0,["3.0820-2 / CTJ-U102","5.1010-2 / CTJ-U111"],["Derce de Oliveira Souza Recouvreux","Claudimir Antonio Carminatti"],601,"Bloqueada (inativa)"],["01602",72,50,0,0,50,0,["3.1010-2 / CTJ-U102","5.1510-2 / CTJ-U213"],["Derce de Oliveira Souza Recouvreux","Claudimir Antonio Carminatti"],602,"Bloqueada (inativa)"],["01603",72,25,0,0,25,0,["2.1010-2 / CTJ-U202","5.0820-2 / CTJ-U111"],["Derce de Oliveira Souza Recouvreux","Claudimir Antonio Carminatti"],603,"Bloqueada (inativa)"],["01604",72,20,0,0,20,0,["3.0820-2 / CTJ-U102","5.1010-2 / CTJ-U111"],["Claudimir Antonio Carminatti","Derce de Oliveira Souza Recouvreux"],604,"Bloqueada (inativa)"],["01605",72,25,0,0,25,0,["2.1010-2 / CTJ-U202","5.0820-2 / CTJ-U111"],["Claudimir Antonio Carminatti","Derce de Oliveira Souza Recouvreux"],605,"Bloqueada (inativa)"],["01606",72,50,0,0,50,0,["4.1010-2 / CTJ-U210","6.1010-2 / CTJ-U111"],["Claudimir Antonio Carminatti","Derce de Oliveira Souza Recouvreux"],606,"Bloqueada (inativa)"],["01607",72,25,0,0,25,0,["4.0820-2 / CTJ-U210","6.0820-2 / CTJ-U111"],["Claudimir Antonio Carminatti","Derce de Oliveira Souza Recouvreux"],607,"Bloqueada (inativa)"],["01608",72,25,0,0,25,0,["4.0820-2 / CTJ-U210","6.0820-2 / CTJ-U111"],["Derce de Oliveira Souza Recouvreux","Claudimir Antonio Carminatti"],608,"Bloqueada (inativa)"]]],["EMB5039","Física II",[["03601",72,15,0,0,15,0,["3.1330-2 / CTJ-U101","5.1330-2 / CTJ-U101"],["Fabiano Gilberto Wolf"],601,null],["03602",72,25,0,0,25,0,["2.1010-2 / CTJ-U213","5.1010-2 / CTJ-U103"],["Fatima Araujo Machado"],602,null],["03603",72,25,0,0,25,0,["2.0820-2 / CTJ-U103","4.1010-2 / CTJ-U105"],["Fabiano Gilberto Wolf"],603,null],["03604",72,10,0,0,10,0,["3.1330-2 / CTJ-U101","5.1330-2 / CTJ-U101"],["Fabiano Gilberto Wolf"],604,null],["03605",72,25,0,0,25,0,["2.0820-2 / CTJ-U103","4.1010-2 / CTJ-U105"],["Fabiano Gilberto Wolf"],605,null],["03606",72,25,0,0,25,0,["2.1010-2 / CTJ-U213","5.1010-2 / CTJ-U103"],["Fatima Araujo Machado"],606,null],["03607",72,15,0,0,15,0,["3.1330-2 / CTJ-U101","5.1330-2 / CTJ-U101"],["Fabiano Gilberto Wolf"],607,null],["03608",72,20,0,0,20,0,["3.1330-2 / CTJ-U101","5.1330-2 / CTJ-U101"],["Fabiano Gilberto Wolf"],608,null]]],["EMB5040","Fenômenos de Transporte",[["04607",72,15,0,0,15,0,["2.1010-2 / CTJ-U108","5.1330-2 / CTJ-U106"],["Marcus Vinicius Volponi Mortean"],607,null],["05605",72,25,0,0,25,0,["2.1010-2 / CTJ-U108","5.1330-2 / CTJ-U106"],["Marcus Vinicius Volponi Mortean"],605,null]]],["EMB5041","Dinâmica",[["04601G",54,25,0,0,25,0,["5.0910-3 / CTJ-U211"],["Luis Orlando Emerich dos Santos"],601,null],["04603",54,25,0,0,25,0,["2.1330-3 / CTJ-U107"],["Luis Orlando Emerich dos Santos"],603,null],["04604",54,10,0,0,10,0,["5.0910-3 / CTJ-U211"],["Luis Orlando Emerich dos Santos"],604,null],["04605",54,25,0,0,25,0,["2.1330-3 / CTJ-U107"],["Luis Orlando Emerich dos Santos"],605,null],["04607",54,15,0,0,15,0,["5.0910-3 / CTJ-U211"],["Luis Orlando Emerich dos Santos"],607,null]]],["EMB5042","Metodologia de Projeto de Produto",[["06603",54,25,0,0,25,0,["2.0910-3 / CTJ-U106"],["Régis Kovacs Scalice"],603,null],["07608",54,20,0,0,20,0,["2.0910-3 / CTJ-U106"],["Régis Kovacs Scalice"],608,null]]],["EMB5043","Física III",[["04603",72,25,0,0,25,0,["3.1330-2 / CTJ-U108","5.1010-2 / CTJ-U208"],["Diego Alexandre Duarte"],603,null],["04604",72,5,0,0,5,0,["2.0820-2 / CTJ-U111","4.1010-2 / CTJ-U106"],["Diego Alexandre Duarte"],604,null],["04605",72,20,0,0,20,0,["3.1330-2 / CTJ-U108","5.1010-2 / CTJ-U208"],["Diego Alexandre Duarte"],605,null],["04607",72,10,0,0,10,0,["2.0820-2 / CTJ-U111","4.1010-2 / CTJ-U106"],["Diego Alexandre Duarte"],607,null],["04608G",72,35,0,0,35,0,["2.0820-2 / CTJ-U111","4.1010-2 / CTJ-U106"],["Diego Alexandre Duarte"],608,null]]],["EMB5044","Planejamento do Trabalho de Conclusão de Curso",[["08603",36,15,0,0,15,0,["3.1010-2 / CTJ-U105"],["Vanessa Aparecida Alves de Lima"],603,null],["08604",36,5,0,0,5,0,["6.1330-2 / CTJ-U102"],["Vanessa Aparecida Alves de Lima"],604,null],["08605",36,20,0,0,20,0,["6.1330-2 / CTJ-U102"],["Vanessa Aparecida Alves de Lima"],605,null],["08606",36,15,0,0,15,0,["3.1010-2 / CTJ-U105"],["Vanessa Aparecida Alves de Lima"],606,null],["08607",36,5,0,0,5,0,["6.1330-2 / CTJ-U102"],["Vanessa Aparecida Alves de Lima"],607,null],["09602",36,20,0,0,20,0,["6.1330-2 / CTJ-U102"],["Vanessa Aparecida Alves de Lima"],602,null],["09608",36,10,0,0,10,0,["6.1330-2 / CTJ-U102"],["Vanessa Aparecida Alves de Lima"],608,null]]],["EMB5045","Trabalho de Conclusão de Curso",[["09603",72,50,0,0,50,0,[],["Sérgio Junichi Idehara"],603,null],["09604",72,20,0,0,20,0,[],["Marcus Vinicius Volponi Mortean"],604,null],["09605",72,50,0,0,50,0,[],["Aline Durrer Patelli Juliani"],605,null],["09607",72,30,0,0,30,0,[],["Daniel Hastenpflug"],607,null],["10602",72,50,0,0,50,0,[],["Helton da Silva Gaspar"],602,null],["10608",72,30,0,0,30,0,[],["Christiane Wenck Nogueira Fernandes"],608,null]]],["EMB5046","Estágio Curricular Obrigatório",[["10602",396,50,0,0,50,0,[],["Marcos Alves Rabelo"],602,null],["10603",396,50,0,0,50,0,[],["Sueli Fischer Beckert"],603,null],["10604",396,20,0,0,20,0,[],["Thales Maier de Souza"],604,null],["10605",396,50,0,0,50,0,[],["Milton Evangelista de Oliveira Filho"],605,null],["10606",396,50,0,0,50,0,[],["Vitor Takashi Endo"],606,null],["10607",396,30,0,0,30,0,[],["Anelize Borges Monteiro"],607,null],["10608",396,40,0,0,40,0,[],["Cristiano Vasconcellos Ferreira"],608,null]]],["EMB5047","Sistemas Hidráulicos e Pneumáticos",[["06603",72,25,0,0,25,0,["3.1010-2 / CTJ-U101","6.1010-2 / CTJ-U210"],["Antonio Otaviano Dourado"],603,null],["08604",72,5,0,0,5,0,["3.1010-2 / CTJ-U101","6.1010-2 / CTJ-U210"],["Antonio Otaviano Dourado"],604,null],["08605",72,15,0,0,15,0,["3.1010-2 / CTJ-U101","6.1010-2 / CTJ-U210"],["Antonio Otaviano Dourado"],605,null]]],["EMB5048","Física I",[["02601",72,25,0,0,25,0,["3.1330-2 / CTJ-U107","5.1330-2 / CTJ-U109"],["Maria Simone Kugeratski Souza"],601,null],["02601G",72,60,0,0,60,0,["2.0820-2 / CTJ-U102","5.0820-2 / CTJ-U101"],["Alexandre Miers Zabot"],601,null],["02603",72,25,0,0,25,0,["2.1330-2 / CTJ-U210","6.0820-2 / CTJ-U104"],["João Carlos Xavier"],603,null],["02604",72,20,0,0,20,0,["3.1330-2 / CTJ-U107","5.1330-2 / CTJ-U109"],["Maria Simone Kugeratski Souza"],604,null],["02605",72,25,0,0,25,0,["2.1330-2 / CTJ-U210","6.0820-2 / CTJ-U104"],["João Carlos Xavier"],605,null],["02607",72,25,0,0,25,0,["3.1330-2 / CTJ-U211","5.1510-2 / CTJ-U202"],["João Carlos Xavier"],607,null],["02608",72,25,0,0,25,0,["3.1330-2 / CTJ-U211","5.1510-2 / CTJ-U202"],["João Carlos Xavier"],608,null]]],["EMB5049","Física Experimental",[["04601",36,18,0,0,18,0,["3.1620-2 / CTJ-LAB407"],["Fatima Araujo Machado"],601,null],["05602",36,18,0,0,18,0,["3.1330-2 / CTJ-LAB407"],["Fatima Araujo Machado"],602,null],["05608",36,18,0,0,18,0,["3.0820-2 / CTJ-LAB407"],["Fatima Araujo Machado"],608,null]]],["EMB5054","Relações Interpessoais nas Organizações",[["05601",36,15,0,0,15,0,["5.1330-2 / CTJ-U103"],["Vanessa Aparecida Alves de Lima"],601,null],["05601G",36,10,0,0,10,0,["5.1330-2 / CTJ-U103"],["Vanessa Aparecida Alves de Lima"],601,null]]],["EMB5055","Representação Gráfica",[["01601",54,30,0,0,30,0,["4.1330-3 / CTJ-U202"],["Antonio Otaviano Dourado"],601,"Bloqueada (inativa)"],["01602",54,50,0,0,50,0,["5.0910-3 / CTJ-U202"],["Evandro Cardozo da Silva"],602,"Bloqueada (inativa)"],["01603",54,25,0,0,25,0,["3.1330-3 / CTJ-U202"],["Evandro Cardozo da Silva"],603,"Bloqueada (inativa)"],["01604",54,20,0,0,20,0,["4.1330-3 / CTJ-U202"],["Antonio Otaviano Dourado"],604,"Bloqueada (inativa)"],["01605",54,25,0,0,25,0,["3.1330-3 / CTJ-U202"],["Evandro Cardozo da Silva"],605,"Bloqueada (inativa)"],["01606",54,50,0,0,50,0,["2.1330-3 / CTJ-U202"],["Evandro Cardozo da Silva"],606,"Bloqueada (inativa)"],["01607",54,25,0,0,25,0,["3.0910-3 / CTJ-U202"],["Evandro Cardozo da Silva"],607,"Bloqueada (inativa)"],["01608",54,25,0,0,25,0,["3.0910-3 / CTJ-U202"],["Evandro Cardozo da Silva"],608,"Bloqueada (inativa)"]]],["EMB5056","Ergonomia e Segurança",[["03601",36,20,0,0,20,0,["2.1510-2 / AUX-ALOCAR"],["Andrea Holz Pfutzenreuter"],601,null]]],["EMB5057","Estatística I",[["03601",72,15,0,0,15,0,["2.0820-2 / CTJ-U202","5.0820-2 / CTJ-U210"],["Luis Fernando Peres Calil"],601,null],["03602",72,45,0,0,45,0,["4.0820-2 / CTJ-U213","6.1330-2 / CTJ-U202"],["Carla Regina Kuss Ferreira"],602,null],["03603",72,25,0,0,25,0,["3.0820-2 / CTJ-U105","5.0820-2 / CTJ-U108"],["Carla Regina Kuss Ferreira"],603,null],["03604",72,15,0,0,15,0,["2.1510-2 / CTJ-U108","4.1010-2 / CTJ-U202"],["Carla Regina Kuss Ferreira"],604,null],["03605",72,25,0,0,25,0,["3.0820-2 / CTJ-U105","5.0820-2 / CTJ-U108"],["Carla Regina Kuss Ferreira"],605,null],["03606",72,35,0,0,35,0,["2.0820-2 / CTJ-U202","5.0820-2 / CTJ-U210"],["Luis Fernando Peres Calil"],606,null],["03607",72,15,0,0,15,0,["2.1510-2 / CTJ-U108","4.1010-2 / CTJ-U202"],["Carla Regina Kuss Ferreira"],607,null],["03608",72,20,0,0,20,0,["2.1510-2 / CTJ-U108","4.1010-2 / CTJ-U202"],["Carla Regina Kuss Ferreira"],608,null]]],["EMB5058","Estatística II",[["04601",54,15,0,0,15,0,["3.1330-3 / CTJ-U109"],["Luis Fernando Peres Calil"],601,null],["05608",54,25,0,0,25,0,["3.1330-3 / CTJ-U109"],["Luis Fernando Peres Calil"],608,null]]],["EMB5059","Metodologia de Projeto (EXT 18h-a)",[["04601",72,15,0,0,15,0,["3.1010-2 / CTJ-U106","4.0820-2 / CTJ-U103"],["Carlos Mauricio Sacchelli"],601,null],["04603",72,20,0,0,20,0,["4.1830-2 / CTJ-U109","5.0820-2 / CTJ-U110"],["Cristiano Vasconcellos Ferreira"],603,null],["04608",72,15,0,0,15,0,["3.1010-2 / CTJ-U106","4.0820-2 / CTJ-U103"],["Carlos Mauricio Sacchelli"],608,null],["05605",72,25,0,0,25,0,["4.1830-2 / CTJ-U109","5.0820-2 / CTJ-U110"],["Cristiano Vasconcellos Ferreira"],605,null],["05606",72,20,0,0,20,0,["3.1010-2 / CTJ-U106","4.0820-2 / CTJ-U103"],["Carlos Mauricio Sacchelli"],606,null]]],["EMB5060","Projeto Conhecer e Integrar (EXT 72h-a)",[["01601",72,30,0,0,30,0,["2.0820-2 / CTJ-U212","5.1330-2 / CTJ-U102"],["Vanessa Aparecida Alves de Lima","Romulo Alberto Castillo Cardenas"],601,"Bloqueada (inativa)"]]],["EMB5061","Metrologia",[["05601",54,15,0,0,15,0,["3.1330-2 / CTJ-U110","5.1010-2 / AUX-ALOCAR"],["Sueli Fischer Beckert"],601,null],["05603",54,15,0,0,15,0,["3.1330-2 / CTJ-U110","5.0820-2 / AUX-ALOCAR"],["Sueli Fischer Beckert"],603,null],["05604",54,15,0,0,15,0,["2.1510-2 / CTJ-U104","5.1330-2 / AUX-ALOCAR"],["James Schipmann Eger"],604,null],["05606",54,15,0,0,15,0,["2.1510-2 / CTJ-U104","3.1330-2 / AUX-ALOCAR"],["James Schipmann Eger"],606,null]]],["EMB5062","Comunicação e Expressão",[["01604",36,20,0,0,20,0,["4.0820-2 / CTJ-U101"],["Vanessa Aparecida Alves de Lima"],604,"Bloqueada (inativa)"],["01605",36,25,0,0,25,0,["4.0820-2 / CTJ-U101"],["Vanessa Aparecida Alves de Lima"],605,"Bloqueada (inativa)"],["01606",36,50,0,0,50,0,["4.0820-2 / CTJ-U101"],["Vanessa Aparecida Alves de Lima"],606,"Bloqueada (inativa)"],["01607",36,25,0,0,25,0,["3.1330-2 / CTJ-U102"],["Vanessa Aparecida Alves de Lima"],607,"Bloqueada (inativa)"],["01608",36,25,0,0,25,0,["3.1330-2 / CTJ-U102"],["Vanessa Aparecida Alves de Lima"],608,"Bloqueada (inativa)"],["02603",36,25,0,0,25,0,["3.1330-2 / CTJ-U102"],["Vanessa Aparecida Alves de Lima"],603,null]]],["EMB5063","Ciência, Tecnologia e Sociedade",[["01602",36,50,0,0,50,0,["6.1010-2 / CTJ-U216"],["Modesto Hurtado Ferrer"],602,"Bloqueada (inativa)"],["01603",36,25,0,0,25,0,["6.1010-2 / CTJ-U216"],["Modesto Hurtado Ferrer"],603,"Bloqueada (inativa)"],["02604",36,20,0,0,20,0,["6.1010-2 / CTJ-U216"],["Modesto Hurtado Ferrer"],604,null],["02605",36,25,0,0,25,0,["6.1010-2 / CTJ-U216"],["Modesto Hurtado Ferrer"],605,null],["02607",36,20,0,0,20,0,["6.1010-2 / CTJ-U216"],["Modesto Hurtado Ferrer"],607,null],["02608",36,25,0,0,25,0,["6.1010-2 / CTJ-U216"],["Modesto Hurtado Ferrer"],608,null]]],["EMB5070","Projeto Relacionar e Promover (EXT 54h-a)",[["02601",54,30,0,0,30,0,["3.0910-3 / CTJ-U209"],["Andrea Holz Pfutzenreuter"],601,null]]],["EMB5080","Projeto Comunicar e Gerar (EXT72h-a)",[["05601",72,5,0,0,5,0,["2.1710-2 / CTJ-U209","6.1710-2 / AUX-LIVRE"],["Andrea Holz Pfutzenreuter"],601,null]]],["EMB5091","Tópicos em Desenvolvimento Web",[["06601",36,30,0,0,30,0,["6.0820-2 / CTJ-U203"],["Romulo Alberto Castillo Cardenas"],601,null]]],["EMB5101","Mecanismos",[["05602",36,15,0,0,15,0,["5.1010-2 / CTJ-U210"],["Lucas Weihmann"],602,null],["05603",36,15,0,0,15,0,["5.1010-2 / CTJ-U210"],["Lucas Weihmann"],603,null],["05604",36,5,0,0,5,0,["5.1010-2 / CTJ-U210"],["Lucas Weihmann"],604,null],["05605",36,10,0,0,10,0,["5.1010-2 / CTJ-U210"],["Lucas Weihmann"],605,null]]],["EMB5102","Processo de Fabricação",[["03601",72,15,0,0,15,0,["3.1510-2 / CTJ-U101","5.1510-2 / CTJ-U101"],["Erick Cardoso Costa","Modesto Hurtado Ferrer"],601,null],["03602",72,15,0,0,15,0,["3.1510-2 / CTJ-U101","5.1510-2 / CTJ-U101"],["Erick Cardoso Costa","Modesto Hurtado Ferrer"],602,null],["04604",72,10,0,0,10,0,["3.1510-2 / CTJ-U101","5.1510-2 / CTJ-U101"],["Erick Cardoso Costa","Modesto Hurtado Ferrer"],604,null],["05603",72,25,0,0,25,0,["3.1510-2 / CTJ-U101","5.1510-2 / CTJ-U101"],["Modesto Hurtado Ferrer","Erick Cardoso Costa"],603,null],["07602",72,15,0,0,15,0,["3.1510-2 / CTJ-U101","5.1510-2 / CTJ-U101"],["Modesto Hurtado Ferrer","Erick Cardoso Costa"],602,null]]],["EMB5103","Transmissão de Calor I",[["05601G",72,50,0,0,50,0,["3.1510-2 / CTJ-U107","5.1510-2 / CTJ-U107"],["Rafael de Camargo Catapan"],601,null]]],["EMB5104","Mecânica dos Sólidos II",[["05602",72,25,0,0,25,0,["2.0820-2 / CTJ-U101","4.1330-2 / CTJ-U102"],["Marcos Alves Rabelo"],602,null],["05603",72,15,0,0,15,0,["2.0820-2 / CTJ-U101","4.1330-2 / CTJ-U102"],["Marcos Alves Rabelo"],603,null],["05604",72,5,0,0,5,0,["2.0820-2 / CTJ-U101","4.1330-2 / CTJ-U102"],["Marcos Alves Rabelo"],604,null],["05606",72,20,0,0,20,0,["2.0820-2 / CTJ-U101","4.1330-2 / CTJ-U102"],["Marcos Alves Rabelo"],606,null]]],["EMB5105","Mecanismos",[["06605",36,5,0,0,5,0,["5.1010-2 / AUX-ALOCAR"],["Lucas Weihmann"],605,null]]],["EMB5107","Manutenção e Confiabilidade",[["05601",36,25,0,0,25,0,["2.1010-2 / CTJ-U107"],["Luis Fernando Peres Calil"],601,null]]],["EMB5108","Circuitos Elétricos",[["04605",72,25,0,0,25,0,["4.0820-2 / CTJ-U109","6.1330-2 / CTJ-U101"],["Aline Durrer Patelli Juliani"],605,null],["05602",72,25,0,0,25,0,["4.1010-2 / CTJ-U208","6.0820-2 / CTJ-U112"],["Moisés Ferber de Vieira Lessa"],602,null],["05603",72,25,0,0,25,0,["4.0820-2 / CTJ-U109","6.1010-2 / CTJ-U106"],["Aline Durrer Patelli Juliani"],603,null],["05604",72,15,0,0,15,0,["4.1010-2 / CTJ-U208","4.1510-2 / CTJ-U111"],["Moisés Ferber de Vieira Lessa"],604,null]]],["EMB5110","Elementos de Máquinas",[["06602",72,15,0,0,15,0,["3.1510-2 / CTJ-U110","5.1330-2 / CTJ-U107"],["Andrea Piga Carboni"],602,null],["06604",72,5,0,0,5,0,["3.1510-2 / CTJ-U110","5.1330-2 / CTJ-U107"],["Andrea Piga Carboni"],604,null],["06606",72,15,0,0,15,0,["3.1510-2 / CTJ-U110","5.1330-2 / CTJ-U107"],["Andrea Piga Carboni"],606,null],["07603",72,15,0,0,15,0,["3.1510-2 / CTJ-U110","5.1330-2 / CTJ-U107"],["Andrea Piga Carboni"],603,null]]],["EMB5113","Modelagem de Sistemas",[["04601",72,10,0,0,10,0,["2.0820-2 / CTJ-U108","4.1510-2 / CTJ-U208"],["Benjamin Grando Moreira","Tatiana Renata Garcia"],601,null],["04608",72,15,0,0,15,0,["2.0820-2 / CTJ-U108","4.1510-2 / CTJ-U208"],["Tatiana Renata Garcia","Benjamin Grando Moreira"],608,null],["05605",72,20,0,0,20,0,["2.0820-2 / CTJ-U108","4.1510-2 / CTJ-U208"],["Tatiana Renata Garcia","Benjamin Grando Moreira"],605,null]]],["EMB5115","Vibrações",[["05602",72,15,0,0,15,0,["2.1330-2 / CTJ-U101","4.0820-2 / CTJ-U102"],["Filipe Dutra da Silva"],602,null],["05604",72,5,0,0,5,0,["2.1330-2 / CTJ-U101","4.0820-2 / CTJ-U102"],["Filipe Dutra da Silva"],604,null],["06602",72,15,0,0,15,0,["2.1330-2 / CTJ-U101","4.0820-2 / CTJ-U102"],["Filipe Dutra da Silva"],602,null],["06603",72,25,0,0,25,0,["2.1330-2 / CTJ-U101","4.0820-2 / CTJ-U102"],["Filipe Dutra da Silva"],603,null],["06604",72,5,0,0,5,0,["2.1330-2 / CTJ-U101","4.0820-2 / CTJ-U102"],["Filipe Dutra da Silva"],604,null],["06606",72,15,0,0,15,0,["2.1330-2 / CTJ-U101","4.0820-2 / CTJ-U102"],["Filipe Dutra da Silva"],606,null]]],["EMB5116","Eletrônica Analógica",[["05605",72,25,0,0,25,0,["3.1010-2 / CTJ-U207","4.1010-2 / CTJ-U109"],["Jessika Melo de Andrade"],605,null],["06602",72,20,0,0,20,0,["3.1010-2 / CTJ-U207","4.1010-2 / CTJ-U109"],["Jessika Melo de Andrade"],602,null],["06604",72,5,0,0,5,0,["3.1010-2 / CTJ-U207","4.1010-2 / CTJ-U109"],["Jessika Melo de Andrade"],604,null]]],["EMB5117","Introdução ao Método de Elementos Finitos",[["07603",72,30,0,0,30,0,["2.0820-2 / CTJ-U109","4.1710-2 / CTJ-U201"],["Vitor Takashi Endo"],603,null],["08606A",72,15,0,0,15,0,["2.0820-2 / CTJ-U109","4.1710-2 / CTJ-U201"],["Vitor Takashi Endo"],606,null],["08606B",72,10,0,0,10,0,["2.1510-2 / AUX-ALOCAR","4.1330-2 / AUX-ALOCAR"],["Vitor Takashi Endo"],606,null]]],["EMB5120","Gestão e Organização",[["04601",72,10,0,0,10,0,["2.1330-2 / CTJ-U102","4.1330-2 / CTJ-U101"],["Janaina Renata Garcia"],601,null],["05603",72,15,0,0,15,0,["3.1010-2 / CTJ-U103","6.0820-2 / CTJ-U213"],["Janaina Renata Garcia"],603,null],["05607",72,10,0,0,10,0,["2.1330-2 / CTJ-U102","4.1330-2 / CTJ-U101"],["Janaina Renata Garcia"],607,null],["05608",72,15,0,0,15,0,["2.1330-2 / CTJ-U102","4.1330-2 / CTJ-U101"],["Janaina Renata Garcia"],608,null],["07603",72,15,0,0,15,0,["3.1010-2 / CTJ-U103","6.0820-2 / CTJ-U213"],["Janaina Renata Garcia"],603,null],["07604",72,5,0,0,5,0,["2.1330-2 / CTJ-U102","4.1330-2 / CTJ-U101"],["Janaina Renata Garcia"],604,null],["09602",72,20,0,0,20,0,["2.1330-2 / CTJ-U102","4.1330-2 / CTJ-U101"],["Janaina Renata Garcia"],602,null],["09605",72,20,0,0,20,0,["3.1010-2 / CTJ-U103","6.0820-2 / CTJ-U213"],["Janaina Renata Garcia"],605,null]]],["EMB5121","Eletricidade Aplicada",[["04608",72,10,0,0,10,0,["2.1010-2 / CTJ-U105","6.1330-2 / CTJ-U208"],["Moisés Ferber de Vieira Lessa","Professor A Contratar"],608,null],["05606",72,20,0,0,20,0,["2.1010-2 / CTJ-U105","6.1330-2 / CTJ-U208"],["Professor A Contratar","Moisés Ferber de Vieira Lessa"],606,null]]],["EMB5200","Trabalho de Conclusão de Curso",[["06601",108,20,0,0,20,0,[],["César Augusto Bortot"],601,null]]],["EMB5215","Logística I",[["06601",36,5,0,0,5,0,["6.1330-2 / CTJ-U104"],["Professor A Contratar"],601,null],["06608",36,25,0,0,25,0,["6.1330-2 / CTJ-U104"],["Professor A Contratar"],608,null]]],["EMB5303","Sistemas Veiculares I: Chassis, Suspensão, Direção",[["08603",72,25,0,0,25,0,["2.1010-2 / CTJ-U103","3.1510-2 / CTJ-U104"],["Sérgio Junichi Idehara"],603,null]]],["EMB5304","Motores de Combustão Interna I",[["07603",72,25,0,0,25,0,["3.0820-2 / CTJ-U206","4.0820-2 / CTJ-U206"],["Leonel Rincon Cancino"],603,null]]],["EMB5313","Sistemas Veiculares II: Transmissão e Freio",[["08603",72,25,0,0,25,0,["2.1510-2 / CTJ-U206","4.1330-2 / CTJ-U206"],["Thiago Antonio Fiorentin","Andrea Piga Carboni"],603,null]]],["EMB5315","Compatibilidade Eletromagnética",[["09603",36,25,0,0,25,0,["5.1330-2 / CTJ-U206"],["Tamiris Grossl Bade"],603,null]]],["EMB5316","Dinâmica Veicular",[["07603",72,25,0,0,25,0,["2.1330-2 / CTJ-U206","4.1510-2 / CTJ-U206"],["Thiago Antonio Fiorentin"],603,null]]],["EMB5317","Aerodinâmica Veicular",[["09603",72,25,0,0,25,0,["3.1510-2 / CTJ-U206","3.1830-1 / CTJ-U206"],["Leonel Rincon Cancino"],603,null]]],["EMB5320","Empreendedorismo e Inovação",[["06601",36,5,0,0,5,0,["2.1510-2 / CTJ-U111"],["Cristiano Vasconcellos Ferreira"],601,null],["07608",36,20,0,0,20,0,["2.1510-2 / CTJ-U111"],["Cristiano Vasconcellos Ferreira"],608,null],["09603",36,20,0,0,20,0,["2.1510-2 / CTJ-U111"],["Cristiano Vasconcellos Ferreira"],603,null]]],["EMB5324","Projeto de Moldes e Matrizes a Indústria Automotiva",[["08603",36,20,0,0,20,0,["5.1010-2 / CTJ-U212"],["Carlos Mauricio Sacchelli"],603,null]]],["EMB5325","Processos de Soldagem",[["08603",72,27,0,0,27,0,["3.1330-2 / CTJ-U105","5.0820-2 / CTJ-U102"],["Tiago Vieira da Cunha"],603,null]]],["EMB5326","Desenvolvimento de Produto Veicular",[["09603",54,20,0,0,20,0,["5.1510-3 / CTJ-U205"],["Sérgio Junichi Idehara"],603,null]]],["EMB5332","Introdução ao Projeto de Engenharia Automotiva",[["02603",36,30,0,0,30,0,["5.1010-2 / CTJ-U206"],["Modesto Hurtado Ferrer"],603,null]]],["EMB5336","Segurança Veicular",[["08603",54,25,0,0,25,0,["5.1710-3 / CTJ-U206"],["Thiago Antonio Fiorentin"],603,null]]],["EMB5352","Mecânica da Fratura",[["06603",36,25,0,0,25,0,["4.1010-2 / CTJ-U206"],["Sérgio Junichi Idehara"],603,null]]],["EMB5353","Manufatura Auxiliada por Computador",[["06603",36,25,0,0,25,0,["6.0820-2 / CTJ-U205"],["Erick Cardoso Costa"],603,null]]],["EMB5355","Materiais e Processos de Construção Veicular I",[["07603",36,25,0,0,25,0,["2.1010-2 / CTJ-U206"],["Modesto Hurtado Ferrer"],603,null]]],["EMB5356","Materiais e Processos de Construção Veicular II",[["08603",36,25,0,0,25,0,["4.1510-2 / CTJ-U210"],["Wagner Maurício Pachekoski"],603,null]]],["EMB5357","Gestão da qualidade Automotiva",[["08603",36,25,0,0,25,0,["2.1330-2 / CTJ-U208"],["Sueli Fischer Beckert"],603,null]]],["EMB5372","Tópicos Especiais em Projeto Automotivo",[["09603",54,20,0,0,20,0,["3.1330-3 / CTJ-U213"],["Antonio de Assis Brito Neto"],603,null]]],["EMB5379","Introdução à Engenharia Automotiva",[["01603",36,30,0,0,30,0,["2.0820-2 / CTJ-U210"],["Modesto Hurtado Ferrer"],603,"Bloqueada (inativa)"]]],["EMB5385","Controle Estatístico da Qualidade",[["09603",54,20,0,0,20,0,["2.1710-3 / CTJ-U212"],["Sueli Fischer Beckert"],603,null]]],["EMB5386","Refrigeração e Condicionamento de Ar",[["10603",54,25,0,0,25,0,["6.0730-3 / CTJ-U206"],["Diogo Londero da Silva"],603,null]]],["EMB5401","Estruturas Aeroespaciais",[["07602",72,25,0,0,25,0,["2.1010-2 / CTJ-U115","4.1010-2 / CTJ-U112"],["Marcos Alves Rabelo"],602,null]]],["EMB5405","Mecânica do Vôo",[["07602",72,30,0,0,30,0,["4.1620-2 / CTJ-U110","6.0820-2 / CTJ-U108"],["Antonio Otaviano Dourado"],602,null]]],["EMB5410","Mecânica do Vôo Espacial",[["05602",72,15,0,0,15,0,["3.0820-2 / CTJ-U112","6.0820-2 / CTJ-U115"],["Helton da Silva Gaspar"],602,null],["08602",72,15,0,0,15,0,["3.0820-2 / CTJ-U112","6.0820-2 / CTJ-U115"],["Helton da Silva Gaspar"],602,null]]],["EMB5411","Mecânica dos Sólidos Computacional",[["08602",72,35,0,0,35,0,["2.1510-2 / CTJ-U201","4.1330-2 / CTJ-U105"],["Vitor Takashi Endo"],602,null]]],["EMB5412","Propulsão Aeroespacial I",[["08602",72,25,0,0,25,0,["2.0820-2 / CTJ-U112","5.0820-2 / CTJ-U106"],["Renato Oba"],602,null]]],["EMB5413","Mecânica dos Fluidos Computacional",[["08602",72,25,0,0,25,0,["3.1010-2 / CTJ-U203","5.1010-2 / CTJ-U105"],["Ernane Silva"],602,null]]],["EMB5415","Propulsão Aeroespacial III",[["09602",72,25,0,0,25,0,["2.1510-2 / CTJ-U112","4.1620-2 / CTJ-U112"],["Diogo Nardelli Siebert","Juan Pablo de Lima Costa Salazar"],602,null]]],["EMB5416","Engenharia de Veículos Aeroespaciais",[["09602",72,25,0,0,25,0,["3.0820-2 / CTJ-U115","5.1010-2 / CTJ-U115"],["Rafael Gigena Cuenca"],602,null]]],["EMB5424","Acústica para Engenharia Aeroespacial",[["08602",72,25,0,0,25,0,["4.1010-2 / CTJ-U102","6.1010-2 / CTJ-U211"],["Filipe Dutra da Silva"],602,null]]],["EMB5425","Engenharia de Plataformas Orbitais",[["09602",72,25,0,0,25,0,["3.1330-2 / CTJ-U112","4.0820-2 / CTJ-U112"],["Kleber Vieira de Paiva"],602,null]]],["EMB5431","Fundamentos de Combustão",[["06603",54,25,0,0,25,0,["4.1330-3 / CTJ-U211"],["Rafael de Camargo Catapan"],603,null],["07602",54,25,0,0,25,0,["4.1330-3 / CTJ-U211"],["Rafael de Camargo Catapan"],602,null]]],["EMB5433","Transferência de Calor II",[["06602",54,25,0,0,25,0,["5.0730-3 / CTJ-U112"],["Kleber Vieira de Paiva"],602,null]]],["EMB5436","Escoamento Compressíveis",[["06602",72,30,0,0,30,0,["2.1010-2 / CTJ-U112","5.1010-2 / CTJ-U112"],["Renato Oba"],602,null]]],["EMB5438","Introdução à Engenharia Aeroespacial",[["01602",36,50,0,0,50,0,["2.0820-2 / CTJ-U207"],["Juan Pablo de Lima Costa Salazar"],602,"Bloqueada (inativa)"]]],["EMB5443","Estágio Curricular Obrigatório I",[["10602",198,25,0,0,25,0,[],["Marcos Alves Rabelo"],602,null]]],["EMB5444","Estágio Curricular Obrigatório II",[["10602",198,25,0,0,25,0,[],["Marcos Alves Rabelo"],602,null]]],["EMB5468","Fundamentos da Turbulência",[["09602",72,25,0,0,25,0,["2.1330-2 / CTJ-U112","4.1330-2 / CTJ-U112"],["Juan Pablo de Lima Costa Salazar"],602,null]]],["EMB5512","Manutenção Ferroviária e Metroviária I",[["08604",72,12,0,0,12,0,["5.0820-2 / CTJ-U209","6.0820-2 / CTJ-U155"],["Régis Kovacs Scalice"],604,null]]],["EMB5519","Gestão de Empreendimentos Ferroviários e Metroviários",[["09604",36,5,0,0,5,0,["2.1510-2 / AUX-ALOCAR"],["Cristiano Vasconcellos Ferreira"],604,null]]],["EMB5524","Dinâmica Ferroviária e Metroviária",[["05604",54,12,0,0,12,0,["6.0730-3 / CTJ-U110"],["Alexandre Mikowski"],604,null]]],["EMB5528","Tração Elétrica em Sistemas Metroferroviários",[["08604",72,12,0,0,12,0,["4.0820-4 / CTJ-U209"],["Milton Evangelista de Oliveira Filho"],604,null]]],["EMB5530","Roda e Suspensão Ferroviária",[["07604",72,12,0,0,12,0,["5.0820-4 / CTJ-U155"],["Marcus Vinicius Volponi Mortean"],604,null]]],["EMB5531","Investigação e Prevenção de Acidentes Ferroviáros e Metroviários",[["09604",72,12,0,0,12,0,["2.1710-2 / CTJ-U155","4.1710-2 / CTJ-U155"],["Professor Não Informado"],604,null]]],["EMB5532","Comunicação e Sinalização Metroferroviária",[["07604",72,12,0,0,12,0,["3.1510-2 / CTJ-U209","5.1330-2 / CTJ-U209"],["Professor Não Informado"],604,null]]],["EMB5536","Dinâmica Ferroviária e Metroviária",[["06604",72,5,0,0,5,0,["3.0730-1 / AUX-ALOCAR","6.0730-3 / AUX-ALOCAR"],["Alexandre Mikowski"],604,null]]],["EMB5537","Operação Ferroviária e Metroviária",[["08604",36,12,0,0,12,0,["5.1010-2 / CTJ-U209"],["Elisete Santos da Silva Zagheni"],604,null]]],["EMB5538","Processos de Soldagem para Engenharia Ferroviária e Metroviária",[["06604",72,10,0,0,10,0,["3.0820-2 / CTJ-U211","5.0820-2 / AUX-ALOCAR"],["Tiago Vieira da Cunha"],604,null]]],["EMB5540","Introdução à Engenharia Ferroviária e Metroviária (EXT 36h-a)",[["01604",72,20,0,0,20,0,["2.0820-2 / CTJ-U209","2.1010-2 / CTJ-U113"],["Andrea Holz Pfutzenreuter"],604,"Bloqueada (inativa)"]]],["EMB5602","Controle Digital",[["07605",54,25,0,0,25,0,["4.1330-3 / CTJ-U106"],["Alexandro Garro Brito"],605,null]]],["EMB5604","Instrumentação",[["07605",72,25,0,0,25,0,["3.0820-2 / CTJ-U107","4.0820-2 / CTJ-U207"],["Jessika Melo de Andrade"],605,null]]],["EMB5609","Sistemas de Comunicação",[["06605",72,25,0,0,25,0,["2.1330-2 / CTJ-U207","4.1010-2 / CTJ-U207"],["Ricardo José Pfitscher"],605,null]]],["EMB5615","Robótica e Sistemas Mecatrônicos",[["09605A",72,15,0,0,15,0,["5.1010-2 / CTJ-U107","5.1330-2 / AUX-ALOCAR"],["Anelize Zomkowski Salvi"],605,null],["09605B",72,15,0,0,15,0,["5.1010-2 / CTJ-U107","5.1510-2 / AUX-ALOCAR"],["Anelize Zomkowski Salvi"],605,null]]],["EMB5617","Sistemas Inteligentes",[["07605",72,25,0,0,25,0,["2.1330-2 / CTJ-U203","4.1010-2 / CTJ-U212"],["Benjamin Grando Moreira","Pablo Andretta Jaskowiak"],605,null]]],["EMB5626","Circuitos Digitais",[["02605",72,25,0,0,25,0,["3.0820-2 / CTJ-U111","5.1010-2 / CTJ-U203"],["Jhon Brajhan Benites Quispe","Dalton Luiz Rech Vidor"],605,null],["07602",72,20,0,0,20,0,["3.0820-2 / CTJ-U111","5.1010-2 / CTJ-U203"],["Dalton Luiz Rech Vidor","Jhon Brajhan Benites Quispe"],602,null]]],["EMB5627","Sistemas Motrizes I",[["06605",72,20,0,0,20,0,["3.1010-2 / CTJ-U210","5.1510-2 / CTJ-U108"],["Tamiris Grossl Bade"],605,null],["07604",72,5,0,0,5,0,["3.1010-2 / CTJ-U210","5.1510-2 / CTJ-U108"],["Tamiris Grossl Bade"],604,null]]],["EMB5628","Sistemas Motrizes II",[["07605",54,25,0,0,25,0,["5.0910-3 / CTJ-U207"],["Aline Durrer Patelli Juliani"],605,null]]],["EMB5631","Programação III",[["03601G",54,5,0,0,5,0,["6.1330-3 / CTJ-U201"],["Arthur Miguel Pereira Gabardo"],601,null],["03605",54,25,0,0,25,0,["6.1330-3 / CTJ-U201"],["Arthur Miguel Pereira Gabardo"],605,null],["03608",54,15,0,0,15,0,["6.1330-3 / CTJ-U201"],["Arthur Miguel Pereira Gabardo"],608,null]]],["EMB5632","Sistemas Operacionais",[["05605",54,25,0,0,25,0,["3.1330-3 / CTJ-U212"],["Gian Ricardo Berkenbrock"],605,null]]],["EMB5633","Sistemas de Tempo Real",[["06605",54,25,0,0,25,0,["4.1330-3 / CTJ-U203"],["Gian Ricardo Berkenbrock"],605,null]]],["EMB5634","Redes de Comunicação de Dados",[["07605",72,25,0,0,25,0,["2.1010-2 / CTJ-U203","5.1330-2 / CTJ-U210"],["Ricardo José Pfitscher"],605,null]]],["EMB5635","Informática Industrial",[["08605",54,16,0,0,16,0,["2.1330-3 / CTJ-U212"],["Anelize Zomkowski Salvi"],605,null]]],["EMB5636","Projeto Integrador I",[["06605",36,25,0,0,25,0,["2.1510-2 / CTJ-U209"],["Benjamin Grando Moreira","Pablo Andretta Jaskowiak"],605,null]]],["EMB5637","Projeto Integrador II",[["08605",36,25,0,0,25,0,["3.0820-2 / CTJ-U207"],["Tamiris Grossl Bade"],605,null]]],["EMB5640","Sinais e Sistemas",[["05605",72,25,0,0,25,0,["2.1330-2 / CTJ-U111","4.1330-2 / CTJ-U111"],["Milton Evangelista de Oliveira Filho"],605,null]]],["EMB5641","Sistema de Controle",[["06605",72,25,0,0,25,0,["3.1330-2 / CTJ-U104","5.1330-2 / CTJ-U207"],["Alexandro Garro Brito"],605,null]]],["EMB5642","Microcontroladores",[["04605",54,25,0,0,25,0,["5.1330-3 / CTJ-U212"],["Anderson Wedderhoff Spengler"],605,null]]],["EMB5645","Processamento Digital de Sinais",[["06605",54,25,0,0,25,0,["3.1510-3 / CTJ-U207"],["Dalton Luiz Rech Vidor"],605,null]]],["EMB5648","Programação I",[["01601",72,30,0,0,30,0,["3.1010-2 / CTJ-U201","6.0820-2 / CTJ-U102"],["Tatiana Renata Garcia"],601,"Bloqueada (inativa)"],["01602",72,50,0,0,50,0,["3.0820-2 / CTJ-U109","5.1330-2 / CTJ-U201"],["Luiz Gustavo Cordeiro"],602,"Bloqueada (inativa)"],["01604",72,20,0,0,20,0,["3.1010-2 / CTJ-U201","6.0820-2 / CTJ-U102"],["Tatiana Renata Garcia"],604,"Bloqueada (inativa)"],["01605",72,25,0,0,25,0,["4.1010-2 / CTJ-U201","6.1010-2 / CTJ-U102"],["Tatiana Renata Garcia"],605,"Bloqueada (inativa)"],["01606",72,50,0,0,50,0,["3.0820-2 / CTJ-U201","5.0820-2 / CTJ-U107"],["Arthur Miguel Pereira Gabardo"],606,"Bloqueada (inativa)"],["01607",72,25,0,0,25,0,["4.1010-2 / CTJ-U103","6.1010-2 / CTJ-U201"],["Helton da Silva Gaspar"],607,"Bloqueada (inativa)"],["01608",72,25,0,0,25,0,["4.1010-2 / CTJ-U103","6.1010-2 / CTJ-U201"],["Helton da Silva Gaspar"],608,"Bloqueada (inativa)"],["02603",72,25,0,0,25,0,["4.1010-2 / CTJ-U201","6.1010-2 / CTJ-U102"],["Tatiana Renata Garcia"],603,null],["99601G",72,50,0,0,50,0,["2.1330-2 / CTJ-U201","4.0820-2 / CTJ-U108"],["Helton da Silva Gaspar"],601,null]]],["EMB5649","Programação II",[["02602G",54,10,0,0,10,0,["2.1710-3 / CTJ-U201"],["Arthur Miguel Pereira Gabardo"],602,null],["02605",54,25,0,0,25,0,["3.1330-2 / CTJ-U201","6.1330-2 / CTJ-U105"],["Pablo Andretta Jaskowiak"],605,null],["02608",54,20,0,0,20,0,["2.1710-3 / CTJ-U201"],["Arthur Miguel Pereira Gabardo"],608,null]]],["EMB5651","Sistemas Inteligentes",[["04605",54,25,0,0,25,0,["2.0910-3 / CTJ-U211"],["Arthur Miguel Pereira Gabardo"],605,null]]],["EMB5655","Eletrônica de Potência",[["07605",72,25,0,0,25,0,["2.1510-2 / CTJ-U207","3.1010-2 / CTJ-U112"],["Hugo Rolando Estofanero Larico"],605,null]]],["EMB5656","Acionamentos Elétricos",[["08605",72,25,0,0,25,0,["3.1330-2 / CTJ-U207","4.1330-2 / CTJ-U207"],["Hugo Rolando Estofanero Larico"],605,null]]],["EMB5683","Introdução à Engenharia Mecatrônica",[["01605",36,25,0,0,25,0,["2.0820-2 / CTJ-U205"],["Milton Evangelista de Oliveira Filho"],605,"Bloqueada (inativa)"]]],["EMB5695","Dispositivos Lógicos Programáveis",[["08605",54,25,0,0,25,0,["4.0910-3 / CTJ-U203"],["Anderson Wedderhoff Spengler"],605,null]]],["EMB5700","Estruturas Navais I",[["03606",90,50,0,0,50,0,["3.1330-3 / CTJ-U111","5.1510-2 / CTJ-U208"],["Thiago Pontin Tancredi","Luiz Eduardo Bueno Minioli"],606,null]]],["EMB5707","Máquinas Marítimas",[["07606",72,30,0,0,30,0,["2.0820-2 / CTJ-U115","4.1330-2 / CTJ-U115"],["Felipe Klein Fiorentin"],606,null]]],["EMB5710","Hidrodinâmica Aplicada I",[["06606",72,30,0,0,30,0,["3.1010-2 / CTJ-U115","5.0820-2 / CTJ-U115"],["Lucas Weihmann"],606,null]]],["EMB5714","Projetos de Navio II",[["08606",72,30,0,0,30,0,["4.1010-2 / CTJ-U115","6.1010-2 / CTJ-U115"],["Thiago Pontin Tancredi"],606,null]]],["EMB5715","Projeto de Embarcações Especiais",[["09606",72,30,0,0,30,0,["3.1510-2 / CTJ-U115","5.1510-2 / CTJ-U203"],["Ricardo Aurélio Quinhões Pinto"],606,null]]],["EMB5716","Hidrodinâmica Aplicada II",[["07606",72,30,0,0,30,0,["3.1330-2 / CTJ-U115","5.1330-2 / CTJ-U115"],["Felipe Klein Fiorentin"],606,null]]],["EMB5717","Processo de Construção Naval",[["08606",54,30,0,0,30,0,["4.0730-3 / CTJ-U115"],["Ricardo Aurélio Quinhões Pinto"],606,null]]],["EMB5724","Processos de Soldagem para Engenharia Naval",[["07606",72,28,0,0,28,0,["3.1010-2 / CTJ-U108","5.0820-2 / AUX-ALOCAR"],["Tiago Vieira da Cunha"],606,null]]],["EMB5726","Arquitetura Naval II",[["05606",54,50,0,0,50,0,["4.1510-3 / CTJ-U115"],["Luiz Eduardo Bueno Minioli"],606,null]]],["EMB5729","Introdução à Engenharia Naval",[["01606",36,50,0,0,50,0,["2.0820-2 / CTJ-U105"],["André Luís Condino Fujarra"],606,"Bloqueada (inativa)"]]],["EMB5735","Projeto de Navio I",[["07606",72,30,0,0,30,0,["3.0820-2 / CTJ-U205","5.1010-2 / CTJ-U104"],["Ricardo Aurélio Quinhões Pinto","Luiz Eduardo Bueno Minioli"],606,null]]],["EMB5736","Laboratório de Engenharia Naval II",[["03606",54,50,0,0,50,0,["4.1330-3 / CTJ-U103"],["André Luís Condino Fujarra"],606,null]]],["EMB5763","Sistemas Eletroeletrônicos a Bordo",[["06606",54,30,0,0,30,0,["6.1330-3 / CTJ-U115"],["Professor A Contratar"],606,null]]],["EMB5764","Estruturas Navais II",[["08606",72,30,0,0,30,0,["4.1510-2 / CTJ-U205","6.0820-2 / CTJ-U101"],["Thiago Pontin Tancredi","Vitor Takashi Endo"],606,null]]],["EMB5772","Materiais de Construção Naval",[["07606",72,30,0,0,30,0,["2.1510-2 / CTJ-U115","4.1510-2 / CTJ-U213"],["Viviane Lilian Soethe Parucker","Gabriel Benedet Dutra"],606,null]]],["EMB5780","Transporte Marítimo e de Cabotagem",[["06606",72,0,0,0,0,0,[],["Vanina Macowski Durski Silva"],606,"Bloqueada (inativa)"]]],["EMB5791","Trabalho de Conclusão de Curso",[["09606",108,50,0,0,50,0,[],["Luiz Eduardo Bueno Minioli"],606,null]]],["EMB5794","Estágio Curricular Obrigatório I",[["10606",198,30,0,0,30,0,[],["Vitor Takashi Endo"],606,null]]],["EMB5795","Estágio Curricular Obrigatório II",[["10606",198,30,0,0,30,0,[],["Vitor Takashi Endo"],606,null]]],["EMB5832","Introdução à Engenharia Civil de Infraestrutura",[["01607",36,25,0,0,25,0,["2.0820-2 / CTJ-U216"],["Marcelo Heidemann","Helena Paula Nierwinski"],607,"Bloqueada (inativa)"]]],["EMB5833","Desenho Técnico Aplicado à Infraestrutura",[["02607",54,20,0,0,20,0,["4.1830-3 / CTJ-U202"],["Talita Bortolato Flores Dias"],607,null]]],["EMB5835","Materiais de Construção I",[["04607",54,20,0,0,20,0,["4.0730-3 / CTJ-U105"],["Luciano Senff"],607,null]]],["EMB5840","Custos e Orçamentação",[["06607",54,20,0,0,20,0,["4.0730-3 / CTJ-U118"],["Professor A Contratar"],607,null]]],["EMB5841","Projeto Geométrico de Vias",[["06607",72,20,0,0,20,0,["4.1010-2 / CTJ-U204","6.1010-2 / CTJ-U204"],["Breno Salgado Barra"],607,null]]],["EMB5842","Teoria das Estruturas",[["06607",72,20,0,0,20,0,["2.0820-2 / CTJ-U104","5.0820-2 / CTJ-U109"],["Professor A Contratar"],607,null]]],["EMB5843","Hidrologia Aplicada",[["06607",72,20,0,0,20,0,["2.1010-2 / CTJ-U207","6.0820-2 / CTJ-U207"],["Simone Malutta"],607,null]]],["EMB5844","Mecânica dos Solos I",[["06607",72,20,0,0,20,0,["3.1010-2 / CTJ-U111","5.1010-2 / CTJ-U110"],["Helena Paula Nierwinski"],607,null]]],["EMB5845","Materiais de Construção II",[["06607",54,12,0,0,12,0,["3.0730-3 / AUX-ALOCAR"],["Professor Não Informado"],607,null]]],["EMB5846","Gerenciamento de Obras",[["07607",72,20,0,0,20,0,["3.1510-2 / CTJ-U106","4.1010-2 / CTJ-U117"],["Daniel Hastenpflug"],607,null]]],["EMB5847","Estruturas de Concreto Armado I",[["07607",72,20,0,0,20,0,["2.1510-2 / CTJ-U103","3.1330-2 / CTJ-U206"],["Anelize Borges Monteiro"],607,null]]],["EMB5848","Técnicas de Construção Civil",[["07607",36,20,0,0,20,0,["4.1330-2 / CTJ-U209"],["Daniel Hastenpflug"],607,null]]],["EMB5849","Instalaçoes Elétricas",[["07607",54,20,0,0,20,0,["5.1330-3 / CTJ-U216"],["Moisés Ferber de Vieira Lessa"],607,null]]],["EMB5850","Instalações Hidráulicas Prediais",[["07607",54,20,0,0,20,0,["5.0910-3 / CTJ-U113"],["Professor A Contratar"],607,null]]],["EMB5851","Mecânica dos Solos II",[["07607",72,20,0,0,20,0,["2.1330-2 / CTJ-U103","4.0820-2 / CTJ-U216"],["Marcelo Heidemann"],607,null]]],["EMB5852","Elementos e Técnicas de Infraestrutura",[["07607",72,20,0,0,20,0,["2.1010-2 / CTJ-U209","4.1510-2 / CTJ-U113"],["Julian Asdrubal Buritica Garcia"],607,null]]],["EMB5853","Saneamento",[["08607",72,20,0,0,20,0,["3.1010-2 / CTJ-U204","5.1010-2 / CTJ-U204"],["Amanara Potykytã de Sousa Dias Vieira"],607,null]]],["EMB5854","Estrutura de Concreto Armado II",[["08607",72,20,0,0,20,0,["2.0820-2 / CTJ-U204","3.0820-2 / CTJ-U204"],["Valeria Bennack"],607,null]]],["EMB5855","Legislação Profissional e Fundamentos de Engenharia de Segurança",[["08607",36,20,0,0,20,0,["5.1330-2 / CTJ-U211"],["Professor A Contratar"],607,null]]],["EMB5856","Pavimentação de Vias",[["08607",72,20,0,0,20,0,["4.0820-2 / CTJ-U204","6.0820-2 / CTJ-U204"],["Breno Salgado Barra"],607,null]]],["EMB5857","Fundações",[["08607",72,20,0,0,20,0,["2.1010-2 / CTJ-U204","4.1010-2 / CTJ-U113"],["Marcelo Heidemann"],607,null]]],["EMB5858","Túneis e Obras de Terra",[["09607",54,20,0,0,20,0,["2.1510-3 / CTJ-U204"],["Julian Asdrubal Buritica Garcia"],607,null]]],["EMB5859","Portos e Vias Navegáveis",[["09607",72,20,0,0,20,0,["3.1330-2 / CTJ-U204","5.1330-2 / CTJ-U204"],["Helena Paula Nierwinski"],607,null]]],["EMB5860","Pontes",[["09607",54,20,0,0,20,0,["4.1330-3 / CTJ-U204"],["Anelize Borges Monteiro"],607,null]]],["EMB5861","Ferrovias e Metrovias",[["09607",54,20,0,0,20,0,["6.1330-3 / CTJ-U204"],["Yader Alfonso Guerrero Perez"],607,null]]],["EMB5862","Estruturas Metálicas e de Madeira",[["09607",72,20,0,0,20,0,["2.1330-2 / CTJ-U204","3.1510-2 / CTJ-U204"],["Anelize Borges Monteiro","Valeria Bennack"],607,null]]],["EMB5865","Aeroportos",[["09607",36,20,0,0,20,0,["5.1510-2 / CTJ-U155"],["Yader Alfonso Guerrero Perez"],607,null]]],["EMB5866","Topografia I (EXT 18h-a)",[["03607",54,20,0,0,20,0,["5.1830-3 / CTJ-U204"],["Talita Bortolato Flores Dias"],607,null]]],["EMB5867","Topografia II (EXT 18h-a)",[["04607",54,20,0,0,20,0,["3.1830-3 / CTJ-U106"],["Talita Bortolato Flores Dias"],607,null]]],["EMB5868","Hidráulica Geral",[["05607",72,20,0,0,20,0,["2.0820-2 / CTJ-U206","4.0820-2 / CTJ-U106"],["Simone Malutta"],607,null]]],["EMB5869","Geologia da Engenharia (EXT 18h-a)",[["05607",72,20,0,0,20,0,["5.1330-3 / CTJ-U113"],["Julian Asdrubal Buritica Garcia"],607,null]]],["EMB5870","Materiais de Construção II",[["05607",54,12,0,0,12,0,["3.0730-3 / CTJ-U106"],["Daniel Hastenpflug"],607,null]]],["EMB5871","Projeto Arquitetônico",[["05607",54,20,0,0,20,0,["3.1330-3 / CTJ-U203"],["Renata Cavion"],607,null]]],["EMB5872","Mecânica dos Sólidos III",[["05607",72,20,0,0,20,0,["4.1010-2 / CTJ-U118","5.1010-2 / CTJ-U109"],["Luciano Senff"],607,null]]],["EMB5909","Equilíbrio em Redes de Transporte",[["08608",72,25,0,0,25,0,["3.1010-2 / CTJ-U205","6.1010-2 / CTJ-U205"],["Helry Luvillany Fontenele Dias"],608,null]]],["EMB5911","Demanda de Transportes",[["06608",72,12,0,0,12,0,["2.1010-2 / CTJ-U205","5.0820-2 / CTJ-U203"],["Simone Becker Lopes"],608,null]]],["EMB5916","Planejamento de Transportes Públicos",[["07608",72,30,0,0,30,0,["2.1330-2 / CTJ-U205","4.1510-2 / CTJ-U105"],["Francielly Hedler Staudt"],608,null]]],["EMB5917","Economia dos Transportes",[["08608",72,25,0,0,25,0,["2.1330-2 / CTJ-U104","4.1010-2 / CTJ-U211"],["Pedro Paulo de Andrade Júnior"],608,null]]],["EMB5923","Projeto e Operação de Terminais",[["06608",72,15,0,0,15,0,["2.0820-2 / AUX-ALOCAR","4.0820-2 / AUX-ALOCAR"],["Renata Cavion"],608,null]]],["EMB5927","Engenharia de Tráfego I",[["06608",36,15,0,0,15,0,["6.0820-2 / CTJ-U106"],["Professor A Contratar"],608,null]]],["EMB5928","Engenharia de Tráfego III",[["08608",36,20,0,0,20,0,["6.0820-2 / CTJ-U113"],["Helry Luvillany Fontenele Dias"],608,null]]],["EMB5931","Gestão de Custos em Transportes",[["07608",54,20,0,0,20,0,["4.0730-3 / CTJ-U111"],["Pedro Paulo de Andrade Júnior"],608,null]]],["EMB5932","Logística II",[["07608",72,20,0,0,20,0,["4.1010-2 / CTJ-U205","6.1010-2 / CTJ-U203"],["Francielly Hedler Staudt"],608,null]]],["EMB5933","Sistema de Informaçoes Geográficas para Transporte",[["07608",54,15,0,0,15,0,["6.1330-3 / AUX-ALOCAR"],["Simone Becker Lopes"],608,null]]],["EMB5936","Engenharia de Tráfego II",[["07608",54,12,0,0,12,0,["3.0730-3 / CTJ-U108"],["Helry Luvillany Fontenele Dias"],608,null]]],["EMB5937","Impactos Ambientais dos Transportes",[["09604",36,10,0,0,10,0,["4.1010-2 / AUX-ALOCAR"],["Amanara Potykytã de Sousa Dias Vieira"],604,null],["09608",36,15,0,0,15,0,["4.1010-2 / AUX-ALOCAR"],["Amanara Potykytã de Sousa Dias Vieira"],608,null]]],["EMB5940","Processos Estocásticos",[["08608",72,25,0,0,25,0,["3.1510-2 / CTJ-U205","5.1010-2 / CTJ-U205"],["Christiane Wenck Nogueira Fernandes"],608,null]]],["EMB5941","Planejamento Integrado de Transportes e Uso do Solo",[["08608",72,20,0,0,20,0,["2.1510-2 / CTJ-U203","4.1330-2 / CTJ-U205"],["Simone Becker Lopes"],608,null]]],["EMB5952","Pesquisa Operacional III",[["06608",72,15,0,0,15,0,["3.1330-2 / CTJ-U205","5.1330-2 / CTJ-U205"],["Professor A Contratar"],608,null]]],["EMB5960","Transportes Não Motorizados (EXT 36h-a)",[["02608",36,30,0,0,30,0,["3.1710-2 / CTJ-U113"],["Andrea Holz Pfutzenreuter"],608,null]]],["EMB5961","Engenharia Econômica",[["05601",54,10,0,0,10,0,["4.1330-3 / CTJ-U107"],["Pedro Paulo de Andrade Júnior"],601,null],["06608",54,20,0,0,20,0,["4.1330-3 / CTJ-U107"],["Pedro Paulo de Andrade Júnior"],608,null],["08603",54,15,0,0,15,0,["5.1330-3 / CTJ-U110"],["Cristiano Vasconcellos Ferreira"],603,null],["08604",54,5,0,0,5,0,["5.1330-3 / CTJ-U110"],["Cristiano Vasconcellos Ferreira"],604,null],["08605",54,15,0,0,15,0,["5.1330-3 / CTJ-U110"],["Cristiano Vasconcellos Ferreira"],605,null],["08607",54,5,0,0,5,0,["4.1330-3 / CTJ-U107"],["Pedro Paulo de Andrade Júnior"],607,null],["09602",54,15,0,0,15,0,["5.1330-3 / CTJ-U110"],["Cristiano Vasconcellos Ferreira"],602,null],["09606",54,15,0,0,15,0,["4.1330-3 / CTJ-U107"],["Pedro Paulo de Andrade Júnior"],606,null]]],["EMB5962","Planejamento Estratégico",[["09608",54,30,0,0,30,0,["3.0730-3 / CTJ-U103"],["Janaina Renata Garcia"],608,null]]],["EMB5968","Projeto e Operação de Terminais",[["05608",72,15,0,0,15,0,["2.0820-2 / CTJ-U208","4.0820-2 / CTJ-U205"],["Renata Cavion"],608,null]]],["EMB5969","Introdução à Engenharia de Transportes e Logística",[["01608",36,25,0,0,25,0,["2.0820-2 / CTJ-U213"],["Professor A Contratar"],608,"Bloqueada (inativa)"]]],["EMB5971","Sistemas de Transportes",[["04608",72,25,0,0,25,0,["2.1330-2 / CTJ-U211","4.1010-2 / CTJ-U107"],["Professor A Contratar"],608,null]]],["EMB5972","Impactos Ambientais dos Transportes",[["02604",36,10,0,0,10,0,["4.1010-2 / CTJ-U111"],["Amanara Potykytã de Sousa Dias Vieira"],604,null],["05608",36,15,0,0,15,0,["4.1010-2 / CTJ-U111"],["Amanara Potykytã de Sousa Dias Vieira"],608,null]]],["EMB5973","Sistemas de Informações Geográficas (EXT 18h-a)",[["05608",54,15,0,0,15,0,["6.1330-3 / CTJ-U205"],["Simone Becker Lopes"],608,null]]],["EMB5974","Pesquisa Operacional I",[["05601",72,20,0,0,20,0,["3.1010-2 / CTJ-U212","6.1010-2 / CTJ-U212"],["Christiane Wenck Nogueira Fernandes"],601,null],["05608",72,15,0,0,15,0,["3.1010-2 / CTJ-U212","6.1010-2 / CTJ-U212"],["Christiane Wenck Nogueira Fernandes"],608,null]]],["EMB5977","Logística I",[["05601",36,5,0,0,5,0,["6.1330-2 / AUX-ALOCAR"],["Professor A Contratar"],601,null]]],["EMB5982","Engenharia de Tráfego I",[["05607",36,15,0,0,15,0,["6.0820-2 / AUX-ALOCAR"],["Christiane Wenck Nogueira Fernandes"],607,null]]]]};
-</script>
-<script>
-"use strict";
-/* Fluxograma (dados do repositório do Gustavo) + simulador de matrícula
-   com turmas públicas do MatrUFSC/CAGR, campus Joinville (JOI). */
-const SEMESTERS=["20271"];
-const COURSE_CODE={bct:601,aero:602,auto:603,ferro:604,meca:605,naval:606,civil:607,tlog:608};
-const DAYS={2:"Segunda",3:"Terça",4:"Quarta",5:"Quinta",6:"Sexta",7:"Sábado"};
-const DAYS_S={2:"seg",3:"ter",4:"qua",5:"qui",6:"sex",7:"sáb"};
-const PALETTE=["#7c3aed","#0b7a8f","#d9780f","#2e8b57","#c2417a","#3b5bdb","#a16207","#0f766e","#b91c1c","#6d28d9","#0369a1","#4d7c0f"];
-const $=id=>document.getElementById(id);
-const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const norm=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\s+/g," ").trim();
-const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
-const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
-const semLabel=s=>s.slice(0,4)+"."+s.slice(4);
-
-let cur="meca",yr="2016",sem="20271",K=null,M={},G={},gh={},T=0,N=0,msg="";
-let done=new Set(),sel=null,anc=new Set(),des=new Set();
-let offer=null,offerState="loading",offerErr="",byCode=new Map(),byName=new Map(),offerCache={};
-let plan=[],excluded=new Set(),comboIdx=0,combos=[],combosTrunc=false,simMsg="";
-const cols=$("cols"),info=$("info");
-
-/* ---------- tema ---------- */
-(function(){const t=lsGet("tema");if(t)document.documentElement.dataset.theme=t;
- $("bTheme").onclick=()=>{const curT=document.documentElement.dataset.theme||
-  (matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
-  const n=curT==="dark"?"light":"dark";document.documentElement.dataset.theme=n;lsSet("tema",n)};})();
-
-/* ---------- fluxograma: núcleo (mesma lógica do site atual) ---------- */
+let cur="meca",yr="2016",K=null,M={},G={},gh={},T=0,N=0,msg="",done=new Set(),sel=null,anc=new Set(),des=new Set();
+const cols=document.getElementById("cols"),info=document.getElementById("info");
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const save=()=>lsSet(K.key,JSON.stringify([...done]));
 const nm=i=>M[i].n;
 function undo(id){done.delete(id);M[id].s.forEach(s=>{if(done.has(s))undo(s)})}
-function doneH(){const g=new Set([...done].filter(i=>G[i]).map(i=>G[i]));
- return [...done].filter(i=>!G[i]).reduce((a,i)=>a+M[i].h,0)+[...g].reduce((a,x)=>a+gh[x],0)}
-function enforce(){let n=0,ch=true;while(ch){ch=false;const H=doneH();
- for(const i of done){const c=M[i];if(c.re&&c.re>H-(G[i]?0:c.h)){undo(i);n++;ch=true;break}}}return n}
-function note(c){return c.r?c.x.replace(/Exige \d+ h cumpridas[^.]*\.\s*/,"").trim():c.x}
-function reqLine(c){const H=doneH(),q=Math.min(100,Math.round(100*H/c.re));
- return `<p><b>Horas exigidas:</b> ${c.r} h/a de disciplinas concluídas${c.re<c.r?` (o fluxograma só soma ${c.re} h/a, então libera ao concluir todas as outras)`:""}. Você tem ${H} h/a (${q}%).</p><div class="req"><i style="width:${q}%"></i></div>`}
-function isAvail(c){return !done.has(c.id)&&c.p.every(p=>done.has(p))&&c.re<=doneH()}
-
-/* ---------- oferta de turmas (MatrUFSC/CAGR) ---------- */
-function parseOffer(json){
- byCode=new Map();byName=new Map();
- (json.disciplinas||[]).forEach(([code,name,turmas])=>{
-  const ts=(turmas||[]).map(t=>({id:t[0],ha:t[1],vo:t[2],voc:t[3],esp:t[4],saldo:t[5],ped:t[6],
-   aulas:(t[7]||[]).map(h=>{const m=/^([2-7])\.(\d{2})(\d{2})-(\d+)\s*\/\s*(.+)$/.exec(h);
-     return m?{dia:+m[1],ini:+m[2]*60+ +m[3],count:+m[4],sala:m[5]}:null}).filter(Boolean),
-   profs:t[8]||[],curso:t[9],status:t[10]||null}));
-  byCode.set(code,{code,name,turmas:ts});
-  const k=norm(name);if(!byName.has(k))byName.set(k,code);
- });
- offer=json;
-}
-async function loadOffer(s){
- sem=s;lsSet("semestre",s);
- if(offerCache[s]){parseOffer(offerCache[s]);offerState="ok";afterOffer();return}
- offerState="loading";offerErr="";renderInfo();renderSim();
- const url="https://matrufsc.github.io/data/"+s.slice(0,4)+"/"+s+"-JOI.json";
- try{
-  const r=await fetch(url,{cache:"no-cache"});
-  if(!r.ok)throw new Error("HTTP "+r.status);
-  const j=await r.json();offerCache[s]=j;parseOffer(j);offerState="ok";
- }catch(e){
-  if(s==="20271"&&SNAPSHOT_20271){offerCache[s]=SNAPSHOT_20271;parseOffer(SNAPSHOT_20271);offerState="snapshot"}
-  else{offerState="error";offerErr="Não consegui carregar as turmas de "+semLabel(s)+
-   " da fonte pública do MatrUFSC ("+url+"). Sem inventar horário: tente de novo em instantes.";byCode=new Map();byName=new Map();offer=null}
- }
- afterOffer();
-}
-function afterOffer(){comboIdx=0;paint();renderSim();syncHash();const f=$("foot2");if(offer&&offer.data_extracao&&!f.dataset.ext){f.dataset.ext=1;f.innerHTML+=" Dados de "+semLabel(sem)+" extraídos do CAGR em "+esc(offer.data_extracao)+(offerState==="snapshot"?" (retrato embutido, fonte ao vivo inacessível agora)":"")+"."}}
-/* disciplina do currículo -> oferta (código exato ou mesmo nome) */
-function matchCurr(c){
- if(!byCode.size)return null;
- if(byCode.has(c.id))return{offer:byCode.get(c.id),via:"codigo"};
- const code=byName.get(norm(c.n));
- if(code&&byCode.has(code))return{offer:byCode.get(code),via:"nome"};
- return null;
-}
-function currForOffer(code){
- return Object.values(M).find(c=>{const m=matchCurr(c);return m&&m.offer.code===code})||null;
-}
-const fmtTime=m=>String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
-function aulaResumo(t,rooms){
- if(!t.aulas.length)return "sem horário fixo";
- return t.aulas.map(a=>DAYS_S[a.dia]+" "+fmtTime(a.ini)+"–"+fmtTime(a.ini+a.count*50)+
-  (rooms&&a.sala?" ("+a.sala+")":"")).join(" · ");
-}
-function turmasVisiveis(off){
- const mine=$("chkMine").checked,cc=COURSE_CODE[cur];
- let ts=off.turmas.slice().sort((a,b)=>(b.curso===cc)-(a.curso===cc)||a.id.localeCompare(b.id));
- if(mine){const own=ts.filter(t=>t.curso===cc);if(own.length)return{ts:own,filtered:true}}
- return{ts,filtered:false};
-}
-function turmaRow(off,t,rooms){
- const cc=COURSE_CODE[cur];
- return `<tr><td><b>${esc(t.id)}</b>${t.curso===cc?' <span class="st mine">seu curso</span>':""}`+
-  (t.status?' <span class="st">'+esc(t.status)+"</span>":"")+
-  `</td><td>${esc(t.profs.join(", ")||"—")}</td><td>${esc(aulaResumo(t,rooms))}</td>`+
-  `<td>${t.voc}/${t.vo}${t.saldo!=null?"<br><small>saldo "+t.saldo+"</small>":""}</td></tr>`;
-}
-
-/* ---------- plano / simulação ---------- */
-function savePlan(){lsSet("simulacao",JSON.stringify({sem,plan,excluded:[...excluded],
- mine:$("chkMine").checked,rooms:$("chkRooms").checked}))}
-function planCredits(){
- return plan.reduce((a,code)=>{const o=byCode.get(code);
-  const ha=o&&o.turmas.length?o.turmas[0].ha:((currForOffer(code)||{}).h||0);
-  return a+Math.round(ha/18)},0);
-}
-function addToPlan(code,quiet){
- if(plan.includes(code))return false;
- plan.push(code);comboIdx=0;savePlan();paint();renderSim();syncHash();
- if(!quiet){const o=byCode.get(code);simMsg=(o?o.name:code)+" entrou na simulação.";renderSimMsg()}
- return true;
-}
-function removeFromPlan(code){
- plan=plan.filter(c=>c!==code);
- excluded=new Set([...excluded].filter(k=>!k.startsWith(code+"|")));
- comboIdx=0;savePlan();paint();renderSim();syncHash();
-}
-function syncHash(){
- try{const h=plan.length?"#p="+plan.join(",")+"&s="+sem:"";
-  history.replaceState(null,"",h||location.pathname+location.search)}catch(e){}
-}
-function overlaps(a,b){return a.aulas.some(x=>b.aulas.some(y=>
- x.dia===y.dia&&x.ini<y.ini+y.count*50&&y.ini<x.ini+x.count*50))}
-function computeCombos(){
- combos=[];combosTrunc=false;
- const items=plan.map(code=>{const o=byCode.get(code);if(!o)return null;
-  const{ts}=turmasVisiveis(o);
-  return{code,off:o,ts:ts.filter(t=>!excluded.has(code+"|"+t.id))}}).filter(Boolean);
- if(!items.length)return items;
- if(items.some(i=>!i.ts.length))return items;
- const chosen=[];
- (function dfs(i){
-  if(combos.length>=999){combosTrunc=true;return}
-  if(i===items.length){combos.push(chosen.slice());return}
-  for(const t of items[i].ts){
-   if(chosen.some(c=>overlaps(c.t,t)))continue;
-   chosen.push({code:items[i].code,off:items[i].off,t});dfs(i+1);chosen.pop();
-   if(combosTrunc)return;
-  }
- })(0);
- if(comboIdx>=combos.length)comboIdx=0;
- return items;
-}
-function colorOf(code){const i=plan.indexOf(code);return PALETTE[(i<0?0:i)%PALETTE.length]}
-
-function renderSimMsg(){$("simMsg").innerHTML=simMsg?`<p class="warn" style="margin:0">${esc(simMsg)}</p>`:""}
-function renderSim(){
- renderSimMsg();
- const badge=$("simBadge");badge.hidden=!plan.length;badge.textContent=plan.length;
- $("planSum").textContent=plan.length?
-  plan.length+" disciplina"+(plan.length>1?"s":"")+" na simulação · "+planCredits()+" créditos ("+semLabel(sem)+")":
-  "nenhuma disciplina na simulação";
- $("gridSem").textContent="· "+semLabel(sem)+" · Joinville";
- $("planCredits").textContent=plan.length?"· "+planCredits()+" créditos no total":"";
- const items=computeCombos();
- const list=$("planList");
- if(offerState==="loading")list.innerHTML='<p class="empty">Carregando turmas de '+semLabel(sem)+'…</p>';
- else if(offerState==="error")list.innerHTML='<p class="err">'+esc(offerErr)+'</p>';
- else if(!plan.length)list.innerHTML='<p class="empty">Nada aqui ainda. Busque uma disciplina acima, use “Montar com as disponíveis” ou adicione pelo painel da disciplina no fluxograma.</p>';
- else list.innerHTML=plan.map(code=>{
-  const o=byCode.get(code),c=currForOffer(code);
-  if(!o)return `<div class="planitem"><div class="head"><div><span class="dot" style="background:${colorOf(code)}"></span><b>${esc(code)}</b><small>sem turma ofertada em ${semLabel(sem)}</small></div><button class="rm" data-rm="${esc(code)}">Remover</button></div></div>`;
-  const{ts,filtered}=turmasVisiveis(o);
-  const preWarn=c&&!done.has(c.id)&&!isAvail(c)?
-   `<p class="warn" style="margin:6px 0 0">Pré-requisito ainda não concluído: ${esc(c.p.filter(p=>!done.has(p)).map(nm).join(", ")||"horas exigidas")}.</p>`:"";
-  return `<div class="planitem"><div class="head"><div><span class="dot" style="background:${colorOf(code)}"></span><b>${esc(o.name)}</b>
-   <small>${esc(code)} · ${o.turmas[0]?o.turmas[0].ha:0} h/a · ${Math.round((o.turmas[0]?o.turmas[0].ha:0)/18)} créditos${c?" · "+c.f+"ª fase do seu curso":" · fora do fluxograma"}</small></div>
-   <button class="rm" data-rm="${esc(code)}">Remover</button></div>${preWarn}
-   <div class="tlist">${ts.map(t=>{const k=code+"|"+t.id,on=!excluded.has(k);
-    return `<label class="${on?"":"off"}"><input type="checkbox" data-turma="${esc(k)}" ${on?"checked":""}>
-     <span><b>Turma ${esc(t.id)}</b>${t.curso===COURSE_CODE[cur]?' <span class="st mine">seu curso</span>':""}${t.status?' <span class="st">'+esc(t.status)+"</span>":""}
-     <small>${esc(t.profs.join(", ")||"professor não informado")} · vagas ${t.voc}/${t.vo}</small>
-     <small>${esc(aulaResumo(t,$("chkRooms").checked))}</small></span></label>`}).join("")}</div>
-   ${filtered?'<small style="color:var(--muted)">Mostrando só turmas do seu curso; desmarque o filtro acima para ver todas.</small>':""}
-  </div>`}).join("");
- list.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>removeFromPlan(b.dataset.rm));
- list.querySelectorAll("[data-turma]").forEach(ch=>ch.onchange=()=>{
-  if(ch.checked)excluded.delete(ch.dataset.turma);else excluded.add(ch.dataset.turma);
-  comboIdx=0;savePlan();renderSim()});
- renderGrid(items);
- renderResults();
-}
-function renderGrid(items){
- const week=$("week"),H=609,T0=450,T1=1320; /* 07:30–22:00, 0,7px/min */
- let html='<div class="dh"></div>'+[2,3,4,5,6,7].map(d=>`<div class="dh">${DAYS[d]}</div>`).join("");
- html+='<div class="tcol" style="height:'+H+'px">'+
-  Array.from({length:15},(_,i)=>450+i*60).filter(m=>m<=1320)
-   .map(m=>`<span class="tlab" style="top:${(m-T0)/(T1-T0)*H}px">${fmtTime(m)}</span>`).join("")+"</div>";
- const combo=combos[comboIdx]||[];
- for(let d=2;d<=7;d++){
-  html+='<div class="dcol" style="height:'+H+'px">';
-  combo.forEach(({code,off,t})=>t.aulas.filter(a=>a.dia===d).forEach(a=>{
-   const top=(a.ini-T0)/(T1-T0)*H,h=Math.max(26,a.count*50/(T1-T0)*H);
-   html+=`<div class="blk" style="top:${top}px;height:${h}px;background:${colorOf(code)}" title="${esc(off.name)} · turma ${esc(t.id)}">
-    <b>${esc(code)} · ${esc(t.id)}</b><span>${fmtTime(a.ini)}–${fmtTime(a.ini+a.count*50)}${$("chkRooms").checked&&a.sala?" · "+esc(a.sala):""}</span></div>`}));
-  html+="</div>";
- }
- week.innerHTML=html;
- const noTurma=items&&items.some(i=>!i.ts.length);
- $("pgInfo").textContent=!plan.length?"sem disciplinas":
-  combos.length?("combinação "+(comboIdx+1)+" de "+combos.length+(combosTrunc?"+":"")+" sem choque"):
-  "nenhuma combinação sem choque";
- $("pgPrev").disabled=combos.length<2;$("pgNext").disabled=combos.length<2;
- $("gridMsg").innerHTML=
-  (plan.length&&!combos.length?'<p class="err">'+(noTurma?
-   "Alguma disciplina do plano ficou sem turma selecionada (todas desmarcadas ou filtradas). Reative uma turma para montar a grade.":
-   "As turmas selecionadas sempre chocam entre si. Desmarque turmas conflitantes ou tire uma disciplina do plano.")+"</p>":"")+
-  (combosTrunc?'<p style="color:var(--muted)">Muitas combinações possíveis; mostrando as primeiras 999. Desmarque turmas para afunilar.</p>':"");
-}
-
-/* ---------- busca de disciplinas (optativas etc.) ---------- */
-function renderResults(){
- const q=norm($("search").value),box=$("results");
- if(!q||offerState==="loading"||offerState==="error"){box.innerHTML="";return}
- const hits=[...byCode.values()].filter(o=>norm(o.code+" "+o.name).includes(q)).slice(0,30);
- if(!hits.length){box.innerHTML='<p class="empty">Nenhuma disciplina ofertada em '+semLabel(sem)+' com esse termo no campus Joinville.</p>';return}
- box.innerHTML=hits.map(o=>{const c=currForOffer(o.code),inPlan=plan.includes(o.code);
-  return `<div class="res"><div><b>${esc(o.name)}</b>
-   <small>${esc(o.code)} · ${o.turmas[0]?o.turmas[0].ha:0} h/a · ${o.turmas.length} turma(s)${c?" · "+c.f+"ª fase":""}${c&&isAvail(c)?' · <span class="st mine">disponível</span>':""}${c&&done.has(c.id)?' · <span class="st">já concluída</span>':""}</small></div>
-   <div class="acts"><button data-add="${esc(o.code)}" ${inPlan?"disabled":""}>${inPlan?"Na simulação":"Adicionar"}</button></div></div>`}).join("");
- box.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{addToPlan(b.dataset.add);
-  $("search").value="";box.innerHTML="";$("search").blur()});
-}
-
-/* ---------- painel de detalhes ---------- */
-function renderInfo(){
- if(!sel){info.textContent=msg||"Selecione uma disciplina.";return}
- const c=M[sel],m=matchCurr(c),inPlan=m&&plan.includes(m.offer.code);
- const missing=c.p.filter(p=>!done.has(p));
- let turmasHtml="";
- if(offerState==="loading")turmasHtml=`<p>Carregando turmas de ${semLabel(sem)}…</p>`;
- else if(offerState==="error")turmasHtml=`<p class="err">${esc(offerErr)}</p>`;
- else if(!m)turmasHtml=`<p class="warn">Sem turma em ${semLabel(sem)} no campus Joinville (nem pelo código ${esc(c.id)}, nem pelo nome).</p>`;
- else{
-  const{ts,filtered}=turmasVisiveis(m.offer);
-  turmasHtml=`<p><b>Turmas em ${semLabel(sem)}</b>${m.via==="nome"?` — ofertada como <b>${esc(m.offer.code)}</b> (mesmo nome, código diferente do currículo)`:""}${filtered?" · só do seu curso":""}:</p>
-  <div style="overflow:auto"><table class="turmas"><thead><tr><th>Turma</th><th>Professor</th><th>Horários${$("chkRooms").checked?" e salas":""}</th><th>Vagas ocup./ofert.</th></tr></thead>
-  <tbody>${ts.map(t=>turmaRow(m.offer,t,$("chkRooms").checked)).join("")}</tbody></table></div>`;
- }
- info.innerHTML=`<h2>${esc(c.n)}</h2>
-  <p><b>${esc(c.id)}</b> · ${c.f}ª fase · ${c.h} h/a · ${Math.round(c.h/18)} créditos${done.has(c.id)?" · <b>concluída</b>":isAvail(c)?" · <b>disponível para cursar</b>":""}${inPlan?" · <b>na simulação</b>":""}</p>
-  <p><b>Pré-requisitos diretos:</b> ${c.p.length?esc(c.p.map(nm).join(", ")):"nenhuma disciplina"}${note(c)?". "+esc(note(c)):""}</p>
-  ${c.r?reqLine(c):""}
-  <p><b>Libera diretamente:</b> ${c.s.length?esc(c.s.map(nm).join(", ")):"nenhuma"}</p>
-  ${msg?`<p class="warn">${esc(msg)}</p>`:""}
-  ${turmasHtml}
-  <div class="actions">
-   <button id="bDone" class="${done.has(c.id)?"":"donebtn"}">${done.has(c.id)?"Desmarcar concluída":"Marcar concluída"}</button>
-   ${m?`<button id="bPlan" class="${inPlan?"":"primary"}">${inPlan?"Remover da simulação":"Adicionar à simulação"}</button>`
-      :`<button disabled>Sem turma em ${semLabel(sem)}</button>`}
-   ${inPlan?'<button id="bGoSim">Ver na grade do semestre</button>':""}
-  </div>
-  ${m&&!inPlan&&missing.length?`<p class="warn">Atenção: pré-requisito ainda não concluído (${esc(missing.map(nm).join(", "))}). Dá para simular mesmo assim.</p>`:""}`;
- $("bDone").onclick=()=>toggleDone(c);
- const bp=$("bPlan");if(bp)bp.onclick=()=>{if(inPlan)removeFromPlan(m.offer.code);
-  else{addToPlan(m.offer.code,true);simMsg="";switchTab(true)}};
- const bg=$("bGoSim");if(bg)bg.onclick=()=>switchTab(true);
-}
-function toggleDone(c){
- msg="";
- if(done.has(c.id))undo(c.id);
- else{const f=c.p.filter(p=>!done.has(p));
-  if(f.length){msg="Não dá para marcar: faltam os pré-requisitos "+f.map(nm).join(", ")+".";paint();return}
-  if(c.re>doneH()){msg="Não dá para marcar: faltam "+(c.re-doneH())+" h/a cumpridas (exige "+c.re+" h/a de disciplinas concluídas).";paint();return}
-  done.add(c.id)}
- save();paint();
-}
-
-/* ---------- fluxograma: montar e pintar ---------- */
-function clr(){sel=null;msg="";paint()}
-function pick(id){sel=id;msg="";anc=new Set(M[id].p);des=new Set(M[id].s);paint()}
+function doneH(){const g=new Set([...done].filter(i=>G[i]).map(i=>G[i]));return [...done].filter(i=>!G[i]).reduce((a,i)=>a+M[i].h,0)+[...g].reduce((a,x)=>a+gh[x],0)}
+function enforce(){let n=0,ch=true;while(ch){ch=false;const H=doneH();for(const i of done){const c=M[i];if(c.re&&c.re>H-(G[i]?0:c.h)){undo(i);n++;ch=true;break}}}return n}
+function note(c){return c.x.replace(/Exige \d+ h cumpridas[^.]*\.\s*/,"").trim()}
+function reqLine(c){const H=doneH(),q=Math.min(100,Math.round(100*H/c.re));return `<p><b>Horas exigidas:</b> ${c.r} h/a de disciplinas concluídas${c.re<c.r?` (o fluxograma só soma ${c.re} h/a, então libera ao concluir todas as outras)`:""}. Você tem ${H} h/a (${q}%).</p><div class="req"><i style="width:${q}%"></i></div>`}
+function clr(){sel=null;msg="";info.textContent="Selecione uma disciplina.";paint()}
+function pick(id){sel=id;anc=new Set(M[id].p);des=new Set(M[id].s);paint()}
 function mkdd(host,onpick){
  host.innerHTML='<button class="ddb" aria-haspopup="listbox" aria-expanded="false"><span class="ddl"></span> <i aria-hidden="true">▾</i></button><span class="ddm" role="listbox" hidden></span>';
  const bt=host.querySelector(".ddb"),mn=host.querySelector(".ddm");
- const o={tg(v){mn.hidden=!v;bt.setAttribute("aria-expanded",v)},
-  set(label,items,selv){host.querySelector(".ddl").textContent=label;
-   mn.innerHTML=items.map(i=>`<button role="option" data-v="${i.v}"${i.off?" disabled":""} aria-selected="${i.v===selv}">${esc(i.t)}</button>`).join("")}};
+ const o={tg(v){mn.hidden=!v;bt.setAttribute("aria-expanded",v)},set(label,items,selv){host.querySelector(".ddl").textContent=label;
+  mn.innerHTML=items.map(i=>`<button role="option" data-v="${i.v}"${i.off?" disabled":""} aria-selected="${i.v===selv}">${i.t}</button>`).join("")}};
  bt.onclick=e=>{e.stopPropagation();const v=mn.hidden;dds.forEach(d=>d.tg(false));o.tg(v)};
  mn.onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;o.tg(false);onpick(b.dataset.v)};
- return o;
-}
-const dds=[],ddC=mkdd($("ddc"),v=>load(v,yr)),ddG=mkdd($("ddg"),v=>load(cur,v));
+ return o}
+const dds=[],ddC=mkdd(document.getElementById("ddc"),v=>load(v,yr)),ddG=mkdd(document.getElementById("ddg"),v=>load(cur,v));
 dds.push(ddC,ddG);
 document.addEventListener("click",()=>dds.forEach(d=>d.tg(false)));
 document.addEventListener("keydown",e=>{if(e.key==="Escape")dds.forEach(d=>d.tg(false))});
-
 function load(id,y){
  const c=COURSES[id];if(!c.g[y])y=YEARS.find(v=>c.g[v]);
  cur=id;yr=y;lsSet("curso",id);lsSet("grade",y);K=c.g[y];G=K.G;M={};
- K.C.forEach(x=>M[x[0]]={id:x[0],n:x[1],f:x[2],h:x[3],p:x[4]?x[4].split(","):[],x:x[5]||"",s:[],r:0,re:0});
- Object.values(M).forEach(x=>x.p.forEach(p=>{if(M[p])M[p].s.push(x.id)}));
- gh={};Object.values(M).forEach(x=>{if(G[x.id])gh[G[x.id]]=Math.max(gh[G[x.id]]||0,x.h)});
- Object.values(M).forEach(x=>{const m=/Exige (\d+) h/.exec(x.x);
-  x.r=(m&&/^Estágio/.test(x.n))?+m[1]:0;x.re=x.r;
-  if(x.r){const ex=new Set([x.id]);(function w(i){M[i].s.forEach(s=>{if(!ex.has(s)){ex.add(s);w(s)}})})(x.id);
-   let H=0;const gs=new Set();Object.values(M).forEach(z=>{if(ex.has(z.id))return;
-    if(G[z.id])gs.add(G[z.id]);else H+=z.h});gs.forEach(g=>H+=gh[g]);x.re=Math.min(x.r,H)}});
- const ng=Object.values(M).filter(x=>!G[x.id]);
- T=ng.reduce((a,x)=>a+x.h,0)+Object.values(gh).reduce((a,h)=>a+h,0);
- N=ng.length+Object.keys(gh).length;
+ K.C.forEach(c=>M[c[0]]={id:c[0],n:c[1],f:c[2],h:c[3],p:c[4]?c[4].split(","):[],x:c[5]||"",s:[]});
+ Object.values(M).forEach(c=>c.p.forEach(p=>M[p].s.push(c.id)));
+ gh={};Object.values(M).forEach(c=>{if(G[c.id])gh[G[c.id]]=Math.max(gh[G[c.id]]||0,c.h)});
+ Object.values(M).forEach(c=>{const m=/Exige (\d+) h/.exec(c.x);c.r=m?+m[1]:0;c.re=c.r;if(c.r){const ex=new Set([c.id]);(function w(i){M[i].s.forEach(s=>{if(!ex.has(s)){ex.add(s);w(s)}})})(c.id);let H=0;const gs=new Set();Object.values(M).forEach(z=>{if(ex.has(z.id))return;if(G[z.id])gs.add(G[z.id]);else H+=z.h});gs.forEach(g=>H+=gh[g]);c.re=Math.min(c.r,H)}});
+ const ng=Object.values(M).filter(c=>!G[c.id]);
+ T=ng.reduce((a,c)=>a+c.h,0)+Object.values(gh).reduce((a,h)=>a+h,0);N=ng.length+Object.keys(gh).length;
  let d=[];try{d=JSON.parse(lsGet(K.key)||"[]")}catch(e){}
  done=new Set(d.filter(i=>M[i]));sel=null;msg="";
- $("h1").textContent=K.title;
- $("sub").textContent="Currículo "+K.curr+". Toque numa disciplina para ver detalhes, pré-requisitos e turmas do semestre; marcar concluída e adicionar à simulação são botões no painel.";
- $("foot").textContent=K.foot;
+ document.getElementById("h1").textContent=K.title;document.getElementById("foot").textContent=K.foot;
+ document.getElementById("sub").textContent="Currículo "+K.curr+". Toque numa disciplina para marcá-la como concluída (toque de novo para desmarcar). Ela mostra só o que vem logo antes e logo depois.";
  ddC.set(c.label,Object.keys(COURSES).map(k=>({v:k,t:COURSES[k].label})),id);
  ddG.set("Grade "+y,YEARS.map(v=>({v,t:c.g[v]?"Grade "+v:"Grade "+v+" (ainda não adicionada)",off:!c.g[v]})),y);
- buildCols();paint();renderSim();
-}
-function buildCols(){
+ build();info.textContent="Selecione uma disciplina.";paint()}
+function build(){
  cols.innerHTML="";const nf=Math.max(...Object.values(M).map(c=>c.f));
  for(let f=1;f<=nf;f++){
-  const list=Object.values(M).filter(c=>c.f===f);if(!list.length)continue;
-  const col=document.createElement("div");col.className="col";
-  const hh=list.filter(c=>!G[c.id]).reduce((a,c)=>a+c.h,0)+
-   [...new Set(list.filter(c=>G[c.id]).map(c=>G[c.id]))].reduce((a,g)=>a+gh[g],0);
+  const list=Object.values(M).filter(c=>c.f===f),col=document.createElement("div");col.className="col";if(!list.length)continue;
+  const hh=list.filter(c=>!G[c.id]).reduce((a,c)=>a+c.h,0)+[...new Set(list.filter(c=>G[c.id]).map(c=>G[c.id]))].reduce((a,g)=>a+gh[g],0);
   col.innerHTML=`<div class="ph">${f}ª fase<span>${hh} h/a</span><button class="pb" data-f="${f}"></button></div>`;
-  list.forEach(c=>{const d=document.createElement("div");d.className="c";d.tabIndex=0;
-   d.dataset.id=c.id;d.setAttribute("role","button");
-   d.innerHTML=`<span class="n">${esc(c.n)}</span><small>${esc(c.id)} · ${c.h} h/a${G[c.id]?" · escolha 1 de 2":""}</small>${c.r?'<em class="rq"><i></i></em>':""}<span class="tag" hidden>na simulação</span>`;
-   d.onclick=()=>{if(sel===c.id)clr();else pick(c.id)};
-   d.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();d.onclick()}};
-   col.appendChild(d)});
-  cols.appendChild(col);
- }
+  list.forEach(c=>{const d=document.createElement("div");d.className="c";d.tabIndex=0;d.id=c.id;
+   d.innerHTML=`<span class="n">${c.n}</span><small>${c.id} · ${c.h} h/a${G[c.id]?" · escolha 1 de 2":""}</small>${c.r?'<em class="rq"><i></i></em>':""}`;
+   const t=()=>{if(sel===c.id){if(done.has(c.id)){undo(c.id);save()}clr();return}msg="";
+    if(done.has(c.id))undo(c.id);else{const f=c.p.filter(p=>!done.has(p));if(f.length)msg="Não dá para marcar: faltam os pré-requisitos "+f.map(nm).join(", ")+".";else if(c.re>doneH())msg="Não dá para marcar: faltam "+(c.re-doneH())+" h/a cumpridas (exige "+c.re+" h/a de disciplinas concluídas).";else done.add(c.id)}save();pick(c.id)};
+   d.onclick=t;d.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();t()}};col.appendChild(d)});
+  cols.appendChild(col)}
  cols.querySelectorAll(".pb").forEach(b=>b.onclick=()=>{
-  const f=+b.dataset.f,any=Object.values(M).some(c=>c.f===f&&done.has(c.id));msg="";
-  if(any)Object.values(M).filter(c=>c.f===f).forEach(c=>undo(c.id));
-  else{let sk=0;Object.values(M).filter(c=>c.f===f&&!G[c.id]).forEach(c=>{
-   if(done.has(c.id))return;
-   if(c.p.every(p=>done.has(p))&&c.re<=doneH())done.add(c.id);else sk++});
-   if(sk)msg=sk+" disciplina(s) não foram marcadas por falta de pré-requisito ou de horas."}
-  save();paint()});
-}
+  const l=Object.values(M).filter(c=>c.f==b.dataset.f&&!G[c.id]),any=Object.values(M).some(c=>c.f==b.dataset.f&&done.has(c.id));msg="";
+  if(any)Object.values(M).filter(c=>c.f==b.dataset.f).forEach(c=>undo(c.id));else{let sk=0;l.forEach(c=>{if(done.has(c.id))return;if(c.p.every(p=>done.has(p))&&c.re<=doneH())done.add(c.id);else sk++});if(sk)msg=sk+" disciplina(s) não foram marcadas por falta de pré-requisito ou de horas."}
+  save();paint();if(msg&&!sel)info.textContent=msg})}
 function paint(){
  const nn=enforce();if(nn&&!msg)msg="Desmarquei também "+nn+" disciplina(s) que dependiam dessas horas.";
- cols.querySelectorAll(".pb").forEach(b=>{b.textContent=
-  Object.values(M).some(c=>c.f==b.dataset.f&&done.has(c.id))?"Desmarcar fase":"Concluir fase"});
- const H=doneH();
- Object.values(M).forEach(c=>{
-  const e=cols.querySelector('[data-id="'+c.id+'"]');if(!e)return;
-  let k="c";
+ cols.querySelectorAll(".pb").forEach(b=>{b.textContent=Object.values(M).some(c=>c.f==b.dataset.f&&done.has(c.id))?"Desmarcar fase":"Concluir fase"});
+ const H=doneH();Object.values(M).forEach(c=>{const e=document.getElementById(c.id);let k="c";
   if(done.has(c.id))k+=" ok";else if(c.p.every(p=>done.has(p))&&c.re<=H)k+=" av";
   if(!done.has(c.id)&&c.re>H)k+=" lk";
-  const m=matchCurr(c),planned=m&&plan.includes(m.offer.code);
-  if(planned)k+=" planned";
-  if(sel){if(c.id===sel)k+=" sel";else if(anc.has(c.id))k+=" up";
-   else if(des.has(c.id))k+=" down";else k+=" dim"}
-  e.className=k;
-  const tag=e.querySelector(".tag");if(tag)tag.hidden=!planned;
-  const bar=e.querySelector(".rq");
-  if(bar){const q=c.re?Math.min(1,H/c.re):1;bar.firstChild.style.width=(100*q)+"%";
-   bar.classList.toggle("full",q>=1)}
- });
- const gd=new Set([...done].filter(i=>G[i]).map(i=>G[i])),
-  pct=[...done].filter(i=>!G[i]).reduce((a,i)=>a+M[i].h,0)+[...gd].reduce((a,g)=>a+gh[g],0),
-  cnt=[...done].filter(i=>!G[i]).length+gd.size;
- $("pt").textContent=(100*pct/T).toFixed(1).replace(".",",")+"% concluído · "+cnt+" de "+N+
-  " disciplinas · "+pct+" de "+T+" h/a";
- $("pb").style.width=(100*pct/T)+"%";
- renderInfo();
-}
-
-/* ---------- abas e ações ---------- */
-function switchTab(sim){
- $("tabFlux").setAttribute("aria-selected",!sim);
- $("tabSim").setAttribute("aria-selected",sim);
- $("secFlux").hidden=sim;$("secSim").hidden=!sim;
- if(sim)renderSim();
- window.scrollTo({top:0,behavior:"smooth"});
-}
-$("tabFlux").onclick=()=>switchTab(false);
-$("tabSim").onclick=()=>switchTab(true);
-$("bClr").onclick=clr;
-$("wrap").onclick=e=>{if(["wrap","cols"].includes(e.target.id)||e.target.classList.contains("col"))clr()};
-(function(){const b=$("bRst");let tm;b.onclick=()=>{
- if(b.dataset.ask){clearTimeout(tm);delete b.dataset.ask;b.textContent="Zerar progresso";
-  done.clear();save();clr()}
- else{b.dataset.ask=1;b.textContent="Toque de novo para apagar tudo";
-  tm=setTimeout(()=>{delete b.dataset.ask;b.textContent="Zerar progresso"},4000)}}})();
-$("chkMine").onchange=()=>{comboIdx=0;savePlan();renderSim();renderInfo()};
-$("chkRooms").onchange=()=>{savePlan();renderSim();renderInfo()};
-$("search").addEventListener("input",renderResults);
-$("pgPrev").onclick=()=>{if(combos.length){comboIdx=(comboIdx-1+combos.length)%combos.length;renderSim()}};
-$("pgNext").onclick=()=>{if(combos.length){comboIdx=(comboIdx+1)%combos.length;renderSim()}};
-$("bClearPlan").onclick=()=>{plan=[];excluded=new Set();comboIdx=0;simMsg="Plano limpo.";
- savePlan();paint();renderSim();syncHash()};
-$("bAvail").onclick=()=>{
- const av=Object.values(M).filter(isAvail);
- if(!av.length){simMsg="Nenhuma disciplina disponível agora (tudo concluído ou bloqueado por pré-requisito/horas).";renderSim();return}
- const fase=Math.min(...av.map(c=>c.f));
- const alvo=av.filter(c=>c.f===fase),added=[],semTurma=[];
- alvo.forEach(c=>{const m=matchCurr(c);
-  if(!m)semTurma.push(c.n);
-  else if(!plan.includes(m.offer.code)){plan.push(m.offer.code);added.push(c.n)}});
- comboIdx=0;savePlan();paint();renderSim();syncHash();
- simMsg="Disponíveis da "+fase+"ª fase: "+(added.length?added.join(", ")+" entraram na simulação.":"já estavam na simulação.")+
-  (semTurma.length?" Sem turma em "+semLabel(sem)+": "+semTurma.join(", ")+".":"");
- renderSim();
-};
-$("bCopy").onclick=async()=>{
- const code=plan.length?"#p="+plan.join(",")+"&s="+sem:"";
- if(!code){simMsg="Plano vazio: nada para copiar.";renderSimMsg();return}
- try{await navigator.clipboard.writeText(code);
-  simMsg="Código do plano copiado ("+code+"). Cole no fim do endereço da página para abrir o mesmo plano."}
- catch(e){simMsg="Copie manualmente o código do plano: "+code}
- renderSimMsg();
-};
-$("bImg").onclick=()=>{
- const combo=combos[comboIdx]||[];
- if(!combo.length){simMsg="Monte uma combinação antes de exportar a imagem.";renderSimMsg();return}
- const W=1280,H=820,x0=70,y0=70,cw=(W-x0-16)/6,ch=H-y0-16,T0=450,T1=1320;
- const cv=document.createElement("canvas");cv.width=W;cv.height=H;
- const g=cv.getContext("2d");
- g.fillStyle="#ffffff";g.fillRect(0,0,W,H);
- g.fillStyle="#14213a";g.font="600 22px 'IBM Plex Sans',sans-serif";
- g.fillText("Grade do semestre "+semLabel(sem)+" · UFSC Joinville",16,34);
- g.font="14px 'IBM Plex Sans',sans-serif";g.fillStyle="#5d6b82";
- g.fillText(plan.length+" disciplinas · "+planCredits()+" créditos · combinação "+(comboIdx+1)+" de "+combos.length,16,56);
- g.strokeStyle="#c9d3df";g.lineWidth=1;
- for(let d=0;d<6;d++){const x=x0+d*cw;
-  g.fillStyle="#14213a";g.font="600 15px 'IBM Plex Sans',sans-serif";g.textAlign="center";
-  g.fillText(DAYS[d+2],x+cw/2,y0-8);g.textAlign="left";
-  g.strokeRect(x,y0,cw,ch)}
- g.font="11px 'IBM Plex Sans',sans-serif";g.fillStyle="#5d6b82";
- for(let m=T0;m<=T1;m+=60){const y=y0+(m-T0)/(T1-T0)*ch;
-  g.fillText(fmtTime(m),26,y+4);
-  g.beginPath();g.moveTo(x0,y);g.lineTo(W-16,y);g.stroke()}
- combo.forEach(({code,off,t})=>t.aulas.forEach(a=>{
-  const x=x0+(a.dia-2)*cw+3,y=y0+(a.ini-T0)/(T1-T0)*ch,
-   h=Math.max(30,a.count*50/(T1-T0)*ch);
-  g.fillStyle=colorOf(code);
-  g.beginPath();g.roundRect(x,y,cw-6,h,6);g.fill();
-  g.fillStyle="#fff";g.font="600 12px 'IBM Plex Sans',sans-serif";
-  g.fillText(code+" · "+t.id,x+6,y+16);
-  g.font="11px 'IBM Plex Sans',sans-serif";
-  g.fillText(fmtTime(a.ini)+"–"+fmtTime(a.ini+a.count*50)+
-   ($("chkRooms").checked&&a.sala?" · "+a.sala:""),x+6,y+32);
-  const nm2=off.name.length>26?off.name.slice(0,25)+"…":off.name;
-  if(h>52)g.fillText(nm2,x+6,y+48);
- }));
- const a=document.createElement("a");
- a.download="grade-"+semLabel(sem)+".png";a.href=cv.toDataURL("image/png");a.click();
-};
-
-/* ---------- início ---------- */
-(function init(){
- /* plano salvo / vindo do endereço (#p=COD,COD&s=20271) */
- let saved=null;try{saved=JSON.parse(lsGet("simulacao")||"null")}catch(e){}
- if(saved){if(SEMESTERS.includes(saved.sem))sem=saved.sem;
-  plan=Array.isArray(saved.plan)?saved.plan:[];
-  excluded=new Set(saved.excluded||[]);
-  if(saved.mine===false)$("chkMine").checked=false;
-  if(saved.rooms)$("chkRooms").checked=true}
- try{const h=new URLSearchParams(location.hash.replace(/^#/,""));
-  if(h.get("p")){plan=h.get("p").split(",").filter(Boolean);
-   if(SEMESTERS.includes(h.get("s")))sem=h.get("s")}}
- catch(e){}
- const lc=lsGet("curso"),lg=lsGet("grade"),lsem=lsGet("semestre");
- if(!plan.length&&SEMESTERS.includes(lsem))sem=lsem;
- load(COURSES[lc]?lc:"meca",lg||"2016");
- loadOffer(sem);
- $("foot2").innerHTML="Simulador não oficial, inspirado no <a href=\"https://matrufsc.github.io/\" target=\"_blank\" rel=\"noopener\">MatrUFSC</a>: "+
-  "turmas, professores, vagas e horários vêm dos dados públicos do CAGR republicados pelo MatrUFSC (campus Joinville), "+
-  "buscados ao abrir a página. A matrícula de verdade é no CAGR — confira lá antes de fechar. "+
-  "Progresso e plano ficam salvos neste navegador; o plano também vai no endereço da página (#p=…) para compartilhar.";
-})();
-
+  if(sel){if(c.id===sel)k+=" sel";else if(anc.has(c.id))k+=" up";else if(des.has(c.id))k+=" down"}
+  e.className=k;const bar=e.querySelector(".rq");if(bar){const q=c.re?Math.min(1,H/c.re):1;bar.firstChild.style.width=(100*q)+"%";bar.classList.toggle("full",q>=1)}});
+ const gd=new Set([...done].filter(i=>G[i]).map(i=>G[i])),pct=[...done].filter(i=>!G[i]).reduce((a,i)=>a+M[i].h,0)+[...gd].reduce((a,g)=>a+gh[g],0),cnt=[...done].filter(i=>!G[i]).length+gd.size;
+ document.getElementById("pt").textContent=`${(100*pct/T).toFixed(1).replace(".",",")}% concluído · ${cnt} de ${N} disciplinas · ${pct} de ${T} h/a`;
+ document.getElementById("pb").style.width=(100*pct/T)+"%";
+ if(sel){const c=M[sel];
+  info.innerHTML=`<h2>${c.n}</h2><p><b>${c.id}</b> · ${c.f}ª fase · ${c.h} h/a</p>
+  <p><b>Pré-requisitos diretos:</b> ${c.p.length?c.p.map(nm).join(", "):"nenhuma disciplina"}${note(c)?". "+note(c):""}</p>${c.r?reqLine(c):""}
+  <p><b>Libera diretamente:</b> ${c.s.length?c.s.map(nm).join(", "):"nenhuma"}</p>${msg?`<p style="color:var(--down)"><b>${msg}</b></p>`:""}`}}
+document.getElementById("bClr").onclick=clr;
+document.getElementById("wrap").onclick=e=>{if(e.target.id==="wrap"||e.target.id==="cols"||e.target.classList.contains("col"))clr()};
+{const b=document.getElementById("bRst");let tm;b.onclick=()=>{if(b.dataset.ask){clearTimeout(tm);delete b.dataset.ask;b.textContent="Zerar progresso";done.clear();save();clr()}else{b.dataset.ask=1;b.textContent="Toque de novo para apagar tudo";tm=setTimeout(()=>{delete b.dataset.ask;b.textContent="Zerar progresso"},4000)}}}
+const lc=lsGet("curso"),lg=lsGet("grade");load(COURSES[lc]?lc:"meca",lg||"2016");
 </script>
 </body>
 </html>

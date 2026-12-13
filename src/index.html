@@ -3,8 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Grade curricular · UFSC Joinville</title>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Fluxograma + MatrUFSC · UFSC Joinville</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -13,22 +15,62 @@
   <h1 id="h1"></h1>
   <div class="sub" id="sub"></div>
  </div>
- <div class="tools"><span class="dd" id="ddc"></span><span class="dd" id="ddg"></span>
-  
+ <div class="tools">
+  <span class="dd" id="ddc"></span><span class="dd" id="ddg"></span>
+  <button id="bTheme" title="Alternar tema claro/escuro">Tema</button>
   <button id="bClr">Limpar seleção</button>
   <button id="bRst">Zerar progresso</button>
  </div>
 </header>
-<div class="prog"><span id="pt"></span><div class="bar"><i id="pb"></i></div></div>
-<div class="leg">
- <span><b style="background:#e0605a"></b>pré-requisito direto (vem antes)</span>
- <span><b style="background:var(--down)"></b>liberada direto por ela (vem depois)</span>
- <span><b style="background:var(--done)"></b>concluída</span>
- <span><b style="background:#3b82f6"></b>disponível para cursar</span>
-</div>
-<div id="wrap"><div id="cols"></div></div>
-<div id="info">Selecione uma disciplina.</div>
+<div class="prog"><span id="pt"></span> · <span class="plansum" id="planSum"></span><div class="bar"><i id="pb"></i></div></div>
+<nav class="tabs" aria-label="Abas"><div class="row" role="tablist">
+ <button class="tab" id="tabFlux" role="tab" aria-selected="true">Fluxograma</button>
+ <button class="tab" id="tabSim" role="tab" aria-selected="false">Simular matrícula<span class="badge" id="simBadge" hidden>0</span></button>
+</div></nav>
+<main>
+<section id="secFlux" role="tabpanel">
+ <div class="leg">
+  <span><b style="background:#e0605a"></b>pré-requisito direto (vem antes)</span>
+  <span><b style="background:var(--down)"></b>liberada direto por ela (vem depois)</span>
+  <span><b style="background:var(--done)"></b>concluída</span>
+  <span><b style="background:var(--avail)"></b>disponível para cursar</span>
+  <span><b style="background:var(--plan)"></b>na simulação de matrícula</span>
+ </div>
+ <div id="wrap"><div id="cols"></div></div>
+ <div id="info" class="panel">Selecione uma disciplina.</div>
+</section>
+<section id="secSim" role="tabpanel" hidden>
+ <div class="simtools">
+  <button id="bAvail" class="primary">Montar com as disponíveis</button>
+  <label class="chk"><input type="checkbox" id="chkMine" checked> Só turmas do meu curso</label>
+  <label class="chk"><input type="checkbox" id="chkRooms"> Mostrar salas</label>
+  <span class="sp"></span>
+  <button id="bCopy">Copiar código do plano</button>
+  <button id="bImg">Exportar imagem</button>
+  <button id="bClearPlan">Limpar plano</button>
+ </div>
+ <div class="searchbox">
+  <input id="search" type="search" placeholder="Buscar disciplina para adicionar (código ou nome) — ex.: EMB5641, controle, optativa…" autocomplete="off">
+ </div>
+ <div id="results"></div>
+ <div id="simMsg" style="padding:8px 16px 0"></div>
+ <div class="simgrid">
+  <div class="panel">
+   <h2>Disciplinas do plano <span id="planCredits" style="color:var(--muted);font-weight:400;font-size:13px"></span></h2>
+   <div id="planList"></div>
+   <p class="empty" id="planHint">Desmarque uma turma para excluí-la das combinações (professor, horário ou vagas que você não quer).</p>
+  </div>
+  <div class="panel">
+   <h2>Grade do semestre <span id="gridSem" style="color:var(--muted);font-weight:400;font-size:13px"></span></h2>
+   <div class="pager"><button id="pgPrev" aria-label="Combinação anterior">‹</button><span id="pgInfo">—</span><button id="pgNext" aria-label="Próxima combinação">›</button></div>
+   <div id="gridwrap"><div id="week"></div></div>
+   <div id="gridMsg"></div>
+  </div>
+ </div>
+</section>
+</main>
 <p class="foot" id="foot"></p>
+<p class="foot" id="foot2"></p>
 <script src="data.js"></script>
 <script src="app.js"></script>
 </body>

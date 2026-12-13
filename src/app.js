@@ -1,75 +1,471 @@
-let cur="meca",yr="2016",K=null,M={},G={},gh={},T=0,N=0,msg="",done=new Set(),sel=null,anc=new Set(),des=new Set();
-const cols=document.getElementById("cols"),info=document.getElementById("info");
-const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+"use strict";
+/* Fluxograma (dados do repositório do Gustavo) + simulador de matrícula
+   com turmas públicas do MatrUFSC/CAGR, campus Joinville (JOI). */
+const SEMESTERS=["20271"];
+const COURSE_CODE={bct:601,aero:602,auto:603,ferro:604,meca:605,naval:606,civil:607,tlog:608};
+const DAYS={2:"Segunda",3:"Terça",4:"Quarta",5:"Quinta",6:"Sexta",7:"Sábado"};
+const DAYS_S={2:"seg",3:"ter",4:"qua",5:"qui",6:"sex",7:"sáb"};
+const PALETTE=["#7c3aed","#0b7a8f","#d9780f","#2e8b57","#c2417a","#3b5bdb","#a16207","#0f766e","#b91c1c","#6d28d9","#0369a1","#4d7c0f"];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\s+/g," ").trim();
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const semLabel=s=>s.slice(0,4)+"."+s.slice(4);
+
+let cur="meca",yr="2016",sem="20271",K=null,M={},G={},gh={},T=0,N=0,msg="";
+let done=new Set(),sel=null,anc=new Set(),des=new Set();
+let offer=null,offerState="loading",offerErr="",byCode=new Map(),byName=new Map(),offerCache={};
+let plan=[],excluded=new Set(),comboIdx=0,combos=[],combosTrunc=false,simMsg="";
+const cols=$("cols"),info=$("info");
+
+/* ---------- tema ---------- */
+(function(){const t=lsGet("tema");if(t)document.documentElement.dataset.theme=t;
+ $("bTheme").onclick=()=>{const curT=document.documentElement.dataset.theme||
+  (matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
+  const n=curT==="dark"?"light":"dark";document.documentElement.dataset.theme=n;lsSet("tema",n)};})();
+
+/* ---------- fluxograma: núcleo (mesma lógica do site atual) ---------- */
 const save=()=>lsSet(K.key,JSON.stringify([...done]));
 const nm=i=>M[i].n;
 function undo(id){done.delete(id);M[id].s.forEach(s=>{if(done.has(s))undo(s)})}
-function doneH(){const g=new Set([...done].filter(i=>G[i]).map(i=>G[i]));return [...done].filter(i=>!G[i]).reduce((a,i)=>a+M[i].h,0)+[...g].reduce((a,x)=>a+gh[x],0)}
-function enforce(){let n=0,ch=true;while(ch){ch=false;const H=doneH();for(const i of done){const c=M[i];if(c.re&&c.re>H-(G[i]?0:c.h)){undo(i);n++;ch=true;break}}}return n}
+function doneH(){const g=new Set([...done].filter(i=>G[i]).map(i=>G[i]));
+ return [...done].filter(i=>!G[i]).reduce((a,i)=>a+M[i].h,0)+[...g].reduce((a,x)=>a+gh[x],0)}
+function enforce(){let n=0,ch=true;while(ch){ch=false;const H=doneH();
+ for(const i of done){const c=M[i];if(c.re&&c.re>H-(G[i]?0:c.h)){undo(i);n++;ch=true;break}}}return n}
 function note(c){return c.r?c.x.replace(/Exige \d+ h cumpridas[^.]*\.\s*/,"").trim():c.x}
-function reqLine(c){const H=doneH(),q=Math.min(100,Math.round(100*H/c.re));return `<p><b>Horas exigidas:</b> ${c.r} h/a de disciplinas concluídas${c.re<c.r?` (o fluxograma só soma ${c.re} h/a, então libera ao concluir todas as outras)`:""}. Você tem ${H} h/a (${q}%).</p><div class="req"><i style="width:${q}%"></i></div>`}
-function clr(){sel=null;msg="";info.textContent="Selecione uma disciplina.";paint()}
-function pick(id){sel=id;anc=new Set(M[id].p);des=new Set(M[id].s);paint()}
+function reqLine(c){const H=doneH(),q=Math.min(100,Math.round(100*H/c.re));
+ return `<p><b>Horas exigidas:</b> ${c.r} h/a de disciplinas concluídas${c.re<c.r?` (o fluxograma só soma ${c.re} h/a, então libera ao concluir todas as outras)`:""}. Você tem ${H} h/a (${q}%).</p><div class="req"><i style="width:${q}%"></i></div>`}
+function isAvail(c){return !done.has(c.id)&&c.p.every(p=>done.has(p))&&c.re<=doneH()}
+
+/* ---------- oferta de turmas (MatrUFSC/CAGR) ---------- */
+function parseOffer(json){
+ byCode=new Map();byName=new Map();
+ (json.disciplinas||[]).forEach(([code,name,turmas])=>{
+  const ts=(turmas||[]).map(t=>({id:t[0],ha:t[1],vo:t[2],voc:t[3],esp:t[4],saldo:t[5],ped:t[6],
+   aulas:(t[7]||[]).map(h=>{const m=/^([2-7])\.(\d{2})(\d{2})-(\d+)\s*\/\s*(.+)$/.exec(h);
+     return m?{dia:+m[1],ini:+m[2]*60+ +m[3],count:+m[4],sala:m[5]}:null}).filter(Boolean),
+   profs:t[8]||[],curso:t[9],status:t[10]||null}));
+  byCode.set(code,{code,name,turmas:ts});
+  const k=norm(name);if(!byName.has(k))byName.set(k,code);
+ });
+ offer=json;
+}
+async function loadOffer(s){
+ sem=s;lsSet("semestre",s);
+ if(offerCache[s]){parseOffer(offerCache[s]);offerState="ok";afterOffer();return}
+ offerState="loading";offerErr="";renderInfo();renderSim();
+ const url="https://matrufsc.github.io/data/"+s.slice(0,4)+"/"+s+"-JOI.json";
+ try{
+  const r=await fetch(url,{cache:"no-cache"});
+  if(!r.ok)throw new Error("HTTP "+r.status);
+  const j=await r.json();offerCache[s]=j;parseOffer(j);offerState="ok";
+ }catch(e){
+  if(s==="20271"&&SNAPSHOT_20271){offerCache[s]=SNAPSHOT_20271;parseOffer(SNAPSHOT_20271);offerState="snapshot"}
+  else{offerState="error";offerErr="Não consegui carregar as turmas de "+semLabel(s)+
+   " da fonte pública do MatrUFSC ("+url+"). Sem inventar horário: tente de novo em instantes.";byCode=new Map();byName=new Map();offer=null}
+ }
+ afterOffer();
+}
+function afterOffer(){comboIdx=0;paint();renderSim();syncHash();const f=$("foot2");if(offer&&offer.data_extracao&&!f.dataset.ext){f.dataset.ext=1;f.innerHTML+=" Dados de "+semLabel(sem)+" extraídos do CAGR em "+esc(offer.data_extracao)+(offerState==="snapshot"?" (retrato embutido, fonte ao vivo inacessível agora)":"")+"."}}
+/* disciplina do currículo -> oferta (código exato ou mesmo nome) */
+function matchCurr(c){
+ if(!byCode.size)return null;
+ if(byCode.has(c.id))return{offer:byCode.get(c.id),via:"codigo"};
+ const code=byName.get(norm(c.n));
+ if(code&&byCode.has(code))return{offer:byCode.get(code),via:"nome"};
+ return null;
+}
+function currForOffer(code){
+ return Object.values(M).find(c=>{const m=matchCurr(c);return m&&m.offer.code===code})||null;
+}
+const fmtTime=m=>String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
+function aulaResumo(t,rooms){
+ if(!t.aulas.length)return "sem horário fixo";
+ return t.aulas.map(a=>DAYS_S[a.dia]+" "+fmtTime(a.ini)+"–"+fmtTime(a.ini+a.count*50)+
+  (rooms&&a.sala?" ("+a.sala+")":"")).join(" · ");
+}
+function turmasVisiveis(off){
+ const mine=$("chkMine").checked,cc=COURSE_CODE[cur];
+ let ts=off.turmas.slice().sort((a,b)=>(b.curso===cc)-(a.curso===cc)||a.id.localeCompare(b.id));
+ if(mine){const own=ts.filter(t=>t.curso===cc);if(own.length)return{ts:own,filtered:true}}
+ return{ts,filtered:false};
+}
+function turmaRow(off,t,rooms){
+ const cc=COURSE_CODE[cur];
+ return `<tr><td><b>${esc(t.id)}</b>${t.curso===cc?' <span class="st mine">seu curso</span>':""}`+
+  (t.status?' <span class="st">'+esc(t.status)+"</span>":"")+
+  `</td><td>${esc(t.profs.join(", ")||"—")}</td><td>${esc(aulaResumo(t,rooms))}</td>`+
+  `<td>${t.voc}/${t.vo}${t.saldo!=null?"<br><small>saldo "+t.saldo+"</small>":""}</td></tr>`;
+}
+
+/* ---------- plano / simulação ---------- */
+function savePlan(){lsSet("simulacao",JSON.stringify({sem,plan,excluded:[...excluded],
+ mine:$("chkMine").checked,rooms:$("chkRooms").checked}))}
+function planCredits(){
+ return plan.reduce((a,code)=>{const o=byCode.get(code);
+  const ha=o&&o.turmas.length?o.turmas[0].ha:((currForOffer(code)||{}).h||0);
+  return a+Math.round(ha/18)},0);
+}
+function addToPlan(code,quiet){
+ if(plan.includes(code))return false;
+ plan.push(code);comboIdx=0;savePlan();paint();renderSim();syncHash();
+ if(!quiet){const o=byCode.get(code);simMsg=(o?o.name:code)+" entrou na simulação.";renderSimMsg()}
+ return true;
+}
+function removeFromPlan(code){
+ plan=plan.filter(c=>c!==code);
+ excluded=new Set([...excluded].filter(k=>!k.startsWith(code+"|")));
+ comboIdx=0;savePlan();paint();renderSim();syncHash();
+}
+function syncHash(){
+ try{const h=plan.length?"#p="+plan.join(",")+"&s="+sem:"";
+  history.replaceState(null,"",h||location.pathname+location.search)}catch(e){}
+}
+function overlaps(a,b){return a.aulas.some(x=>b.aulas.some(y=>
+ x.dia===y.dia&&x.ini<y.ini+y.count*50&&y.ini<x.ini+x.count*50))}
+function computeCombos(){
+ combos=[];combosTrunc=false;
+ const items=plan.map(code=>{const o=byCode.get(code);if(!o)return null;
+  const{ts}=turmasVisiveis(o);
+  return{code,off:o,ts:ts.filter(t=>!excluded.has(code+"|"+t.id))}}).filter(Boolean);
+ if(!items.length)return items;
+ if(items.some(i=>!i.ts.length))return items;
+ const chosen=[];
+ (function dfs(i){
+  if(combos.length>=999){combosTrunc=true;return}
+  if(i===items.length){combos.push(chosen.slice());return}
+  for(const t of items[i].ts){
+   if(chosen.some(c=>overlaps(c.t,t)))continue;
+   chosen.push({code:items[i].code,off:items[i].off,t});dfs(i+1);chosen.pop();
+   if(combosTrunc)return;
+  }
+ })(0);
+ if(comboIdx>=combos.length)comboIdx=0;
+ return items;
+}
+function colorOf(code){const i=plan.indexOf(code);return PALETTE[(i<0?0:i)%PALETTE.length]}
+
+function renderSimMsg(){$("simMsg").innerHTML=simMsg?`<p class="warn" style="margin:0">${esc(simMsg)}</p>`:""}
+function renderSim(){
+ renderSimMsg();
+ const badge=$("simBadge");badge.hidden=!plan.length;badge.textContent=plan.length;
+ $("planSum").textContent=plan.length?
+  plan.length+" disciplina"+(plan.length>1?"s":"")+" na simulação · "+planCredits()+" créditos ("+semLabel(sem)+")":
+  "nenhuma disciplina na simulação";
+ $("gridSem").textContent="· "+semLabel(sem)+" · Joinville";
+ $("planCredits").textContent=plan.length?"· "+planCredits()+" créditos no total":"";
+ const items=computeCombos();
+ const list=$("planList");
+ if(offerState==="loading")list.innerHTML='<p class="empty">Carregando turmas de '+semLabel(sem)+'…</p>';
+ else if(offerState==="error")list.innerHTML='<p class="err">'+esc(offerErr)+'</p>';
+ else if(!plan.length)list.innerHTML='<p class="empty">Nada aqui ainda. Busque uma disciplina acima, use “Montar com as disponíveis” ou adicione pelo painel da disciplina no fluxograma.</p>';
+ else list.innerHTML=plan.map(code=>{
+  const o=byCode.get(code),c=currForOffer(code);
+  if(!o)return `<div class="planitem"><div class="head"><div><span class="dot" style="background:${colorOf(code)}"></span><b>${esc(code)}</b><small>sem turma ofertada em ${semLabel(sem)}</small></div><button class="rm" data-rm="${esc(code)}">Remover</button></div></div>`;
+  const{ts,filtered}=turmasVisiveis(o);
+  const preWarn=c&&!done.has(c.id)&&!isAvail(c)?
+   `<p class="warn" style="margin:6px 0 0">Pré-requisito ainda não concluído: ${esc(c.p.filter(p=>!done.has(p)).map(nm).join(", ")||"horas exigidas")}.</p>`:"";
+  return `<div class="planitem"><div class="head"><div><span class="dot" style="background:${colorOf(code)}"></span><b>${esc(o.name)}</b>
+   <small>${esc(code)} · ${o.turmas[0]?o.turmas[0].ha:0} h/a · ${Math.round((o.turmas[0]?o.turmas[0].ha:0)/18)} créditos${c?" · "+c.f+"ª fase do seu curso":" · fora do fluxograma"}</small></div>
+   <button class="rm" data-rm="${esc(code)}">Remover</button></div>${preWarn}
+   <div class="tlist">${ts.map(t=>{const k=code+"|"+t.id,on=!excluded.has(k);
+    return `<label class="${on?"":"off"}"><input type="checkbox" data-turma="${esc(k)}" ${on?"checked":""}>
+     <span><b>Turma ${esc(t.id)}</b>${t.curso===COURSE_CODE[cur]?' <span class="st mine">seu curso</span>':""}${t.status?' <span class="st">'+esc(t.status)+"</span>":""}
+     <small>${esc(t.profs.join(", ")||"professor não informado")} · vagas ${t.voc}/${t.vo}</small>
+     <small>${esc(aulaResumo(t,$("chkRooms").checked))}</small></span></label>`}).join("")}</div>
+   ${filtered?'<small style="color:var(--muted)">Mostrando só turmas do seu curso; desmarque o filtro acima para ver todas.</small>':""}
+  </div>`}).join("");
+ list.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>removeFromPlan(b.dataset.rm));
+ list.querySelectorAll("[data-turma]").forEach(ch=>ch.onchange=()=>{
+  if(ch.checked)excluded.delete(ch.dataset.turma);else excluded.add(ch.dataset.turma);
+  comboIdx=0;savePlan();renderSim()});
+ renderGrid(items);
+ renderResults();
+}
+function renderGrid(items){
+ const week=$("week"),H=609,T0=450,T1=1320; /* 07:30–22:00, 0,7px/min */
+ let html='<div class="dh"></div>'+[2,3,4,5,6,7].map(d=>`<div class="dh">${DAYS[d]}</div>`).join("");
+ html+='<div class="tcol" style="height:'+H+'px">'+
+  Array.from({length:15},(_,i)=>450+i*60).filter(m=>m<=1320)
+   .map(m=>`<span class="tlab" style="top:${(m-T0)/(T1-T0)*H}px">${fmtTime(m)}</span>`).join("")+"</div>";
+ const combo=combos[comboIdx]||[];
+ for(let d=2;d<=7;d++){
+  html+='<div class="dcol" style="height:'+H+'px">';
+  combo.forEach(({code,off,t})=>t.aulas.filter(a=>a.dia===d).forEach(a=>{
+   const top=(a.ini-T0)/(T1-T0)*H,h=Math.max(26,a.count*50/(T1-T0)*H);
+   html+=`<div class="blk" style="top:${top}px;height:${h}px;background:${colorOf(code)}" title="${esc(off.name)} · turma ${esc(t.id)}">
+    <b>${esc(code)} · ${esc(t.id)}</b><span>${fmtTime(a.ini)}–${fmtTime(a.ini+a.count*50)}${$("chkRooms").checked&&a.sala?" · "+esc(a.sala):""}</span></div>`}));
+  html+="</div>";
+ }
+ week.innerHTML=html;
+ const noTurma=items&&items.some(i=>!i.ts.length);
+ $("pgInfo").textContent=!plan.length?"sem disciplinas":
+  combos.length?("combinação "+(comboIdx+1)+" de "+combos.length+(combosTrunc?"+":"")+" sem choque"):
+  "nenhuma combinação sem choque";
+ $("pgPrev").disabled=combos.length<2;$("pgNext").disabled=combos.length<2;
+ $("gridMsg").innerHTML=
+  (plan.length&&!combos.length?'<p class="err">'+(noTurma?
+   "Alguma disciplina do plano ficou sem turma selecionada (todas desmarcadas ou filtradas). Reative uma turma para montar a grade.":
+   "As turmas selecionadas sempre chocam entre si. Desmarque turmas conflitantes ou tire uma disciplina do plano.")+"</p>":"")+
+  (combosTrunc?'<p style="color:var(--muted)">Muitas combinações possíveis; mostrando as primeiras 999. Desmarque turmas para afunilar.</p>':"");
+}
+
+/* ---------- busca de disciplinas (optativas etc.) ---------- */
+function renderResults(){
+ const q=norm($("search").value),box=$("results");
+ if(!q||offerState==="loading"||offerState==="error"){box.innerHTML="";return}
+ const hits=[...byCode.values()].filter(o=>norm(o.code+" "+o.name).includes(q)).slice(0,30);
+ if(!hits.length){box.innerHTML='<p class="empty">Nenhuma disciplina ofertada em '+semLabel(sem)+' com esse termo no campus Joinville.</p>';return}
+ box.innerHTML=hits.map(o=>{const c=currForOffer(o.code),inPlan=plan.includes(o.code);
+  return `<div class="res"><div><b>${esc(o.name)}</b>
+   <small>${esc(o.code)} · ${o.turmas[0]?o.turmas[0].ha:0} h/a · ${o.turmas.length} turma(s)${c?" · "+c.f+"ª fase":""}${c&&isAvail(c)?' · <span class="st mine">disponível</span>':""}${c&&done.has(c.id)?' · <span class="st">já concluída</span>':""}</small></div>
+   <div class="acts"><button data-add="${esc(o.code)}" ${inPlan?"disabled":""}>${inPlan?"Na simulação":"Adicionar"}</button></div></div>`}).join("");
+ box.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{addToPlan(b.dataset.add);
+  $("search").value="";box.innerHTML="";$("search").blur()});
+}
+
+/* ---------- painel de detalhes ---------- */
+function renderInfo(){
+ if(!sel){info.textContent=msg||"Selecione uma disciplina.";return}
+ const c=M[sel],m=matchCurr(c),inPlan=m&&plan.includes(m.offer.code);
+ const missing=c.p.filter(p=>!done.has(p));
+ let turmasHtml="";
+ if(offerState==="loading")turmasHtml=`<p>Carregando turmas de ${semLabel(sem)}…</p>`;
+ else if(offerState==="error")turmasHtml=`<p class="err">${esc(offerErr)}</p>`;
+ else if(!m)turmasHtml=`<p class="warn">Sem turma em ${semLabel(sem)} no campus Joinville (nem pelo código ${esc(c.id)}, nem pelo nome).</p>`;
+ else{
+  const{ts,filtered}=turmasVisiveis(m.offer);
+  turmasHtml=`<p><b>Turmas em ${semLabel(sem)}</b>${m.via==="nome"?` — ofertada como <b>${esc(m.offer.code)}</b> (mesmo nome, código diferente do currículo)`:""}${filtered?" · só do seu curso":""}:</p>
+  <div style="overflow:auto"><table class="turmas"><thead><tr><th>Turma</th><th>Professor</th><th>Horários${$("chkRooms").checked?" e salas":""}</th><th>Vagas ocup./ofert.</th></tr></thead>
+  <tbody>${ts.map(t=>turmaRow(m.offer,t,$("chkRooms").checked)).join("")}</tbody></table></div>`;
+ }
+ info.innerHTML=`<h2>${esc(c.n)}</h2>
+  <p><b>${esc(c.id)}</b> · ${c.f}ª fase · ${c.h} h/a · ${Math.round(c.h/18)} créditos${done.has(c.id)?" · <b>concluída</b>":isAvail(c)?" · <b>disponível para cursar</b>":""}${inPlan?" · <b>na simulação</b>":""}</p>
+  <p><b>Pré-requisitos diretos:</b> ${c.p.length?esc(c.p.map(nm).join(", ")):"nenhuma disciplina"}${note(c)?". "+esc(note(c)):""}</p>
+  ${c.r?reqLine(c):""}
+  <p><b>Libera diretamente:</b> ${c.s.length?esc(c.s.map(nm).join(", ")):"nenhuma"}</p>
+  ${msg?`<p class="warn">${esc(msg)}</p>`:""}
+  ${turmasHtml}
+  <div class="actions">
+   <button id="bDone" class="${done.has(c.id)?"":"donebtn"}">${done.has(c.id)?"Desmarcar concluída":"Marcar concluída"}</button>
+   ${m?`<button id="bPlan" class="${inPlan?"":"primary"}">${inPlan?"Remover da simulação":"Adicionar à simulação"}</button>`
+      :`<button disabled>Sem turma em ${semLabel(sem)}</button>`}
+   ${inPlan?'<button id="bGoSim">Ver na grade do semestre</button>':""}
+  </div>
+  ${m&&!inPlan&&missing.length?`<p class="warn">Atenção: pré-requisito ainda não concluído (${esc(missing.map(nm).join(", "))}). Dá para simular mesmo assim.</p>`:""}`;
+ $("bDone").onclick=()=>toggleDone(c);
+ const bp=$("bPlan");if(bp)bp.onclick=()=>{if(inPlan)removeFromPlan(m.offer.code);
+  else{addToPlan(m.offer.code,true);simMsg="";switchTab(true)}};
+ const bg=$("bGoSim");if(bg)bg.onclick=()=>switchTab(true);
+}
+function toggleDone(c){
+ msg="";
+ if(done.has(c.id))undo(c.id);
+ else{const f=c.p.filter(p=>!done.has(p));
+  if(f.length){msg="Não dá para marcar: faltam os pré-requisitos "+f.map(nm).join(", ")+".";paint();return}
+  if(c.re>doneH()){msg="Não dá para marcar: faltam "+(c.re-doneH())+" h/a cumpridas (exige "+c.re+" h/a de disciplinas concluídas).";paint();return}
+  done.add(c.id)}
+ save();paint();
+}
+
+/* ---------- fluxograma: montar e pintar ---------- */
+function clr(){sel=null;msg="";paint()}
+function pick(id){sel=id;msg="";anc=new Set(M[id].p);des=new Set(M[id].s);paint()}
 function mkdd(host,onpick){
  host.innerHTML='<button class="ddb" aria-haspopup="listbox" aria-expanded="false"><span class="ddl"></span> <i aria-hidden="true">▾</i></button><span class="ddm" role="listbox" hidden></span>';
  const bt=host.querySelector(".ddb"),mn=host.querySelector(".ddm");
- const o={tg(v){mn.hidden=!v;bt.setAttribute("aria-expanded",v)},set(label,items,selv){host.querySelector(".ddl").textContent=label;
-  mn.innerHTML=items.map(i=>`<button role="option" data-v="${i.v}"${i.off?" disabled":""} aria-selected="${i.v===selv}">${i.t}</button>`).join("")}};
+ const o={tg(v){mn.hidden=!v;bt.setAttribute("aria-expanded",v)},
+  set(label,items,selv){host.querySelector(".ddl").textContent=label;
+   mn.innerHTML=items.map(i=>`<button role="option" data-v="${i.v}"${i.off?" disabled":""} aria-selected="${i.v===selv}">${esc(i.t)}</button>`).join("")}};
  bt.onclick=e=>{e.stopPropagation();const v=mn.hidden;dds.forEach(d=>d.tg(false));o.tg(v)};
  mn.onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;o.tg(false);onpick(b.dataset.v)};
- return o}
-const dds=[],ddC=mkdd(document.getElementById("ddc"),v=>load(v,yr)),ddG=mkdd(document.getElementById("ddg"),v=>load(cur,v));
+ return o;
+}
+const dds=[],ddC=mkdd($("ddc"),v=>load(v,yr)),ddG=mkdd($("ddg"),v=>load(cur,v));
 dds.push(ddC,ddG);
 document.addEventListener("click",()=>dds.forEach(d=>d.tg(false)));
 document.addEventListener("keydown",e=>{if(e.key==="Escape")dds.forEach(d=>d.tg(false))});
+
 function load(id,y){
  const c=COURSES[id];if(!c.g[y])y=YEARS.find(v=>c.g[v]);
  cur=id;yr=y;lsSet("curso",id);lsSet("grade",y);K=c.g[y];G=K.G;M={};
- K.C.forEach(c=>M[c[0]]={id:c[0],n:c[1],f:c[2],h:c[3],p:c[4]?c[4].split(","):[],x:c[5]||"",s:[]});
- Object.values(M).forEach(c=>c.p.forEach(p=>M[p].s.push(c.id)));
- gh={};Object.values(M).forEach(c=>{if(G[c.id])gh[G[c.id]]=Math.max(gh[G[c.id]]||0,c.h)});
- Object.values(M).forEach(c=>{const m=/Exige (\d+) h/.exec(c.x);c.r=(m&&/^Estágio/.test(c.n))?+m[1]:0;c.re=c.r;if(c.r){const ex=new Set([c.id]);(function w(i){M[i].s.forEach(s=>{if(!ex.has(s)){ex.add(s);w(s)}})})(c.id);let H=0;const gs=new Set();Object.values(M).forEach(z=>{if(ex.has(z.id))return;if(G[z.id])gs.add(G[z.id]);else H+=z.h});gs.forEach(g=>H+=gh[g]);c.re=Math.min(c.r,H)}});
- const ng=Object.values(M).filter(c=>!G[c.id]);
- T=ng.reduce((a,c)=>a+c.h,0)+Object.values(gh).reduce((a,h)=>a+h,0);N=ng.length+Object.keys(gh).length;
+ K.C.forEach(x=>M[x[0]]={id:x[0],n:x[1],f:x[2],h:x[3],p:x[4]?x[4].split(","):[],x:x[5]||"",s:[],r:0,re:0});
+ Object.values(M).forEach(x=>x.p.forEach(p=>{if(M[p])M[p].s.push(x.id)}));
+ gh={};Object.values(M).forEach(x=>{if(G[x.id])gh[G[x.id]]=Math.max(gh[G[x.id]]||0,x.h)});
+ Object.values(M).forEach(x=>{const m=/Exige (\d+) h/.exec(x.x);
+  x.r=(m&&/^Estágio/.test(x.n))?+m[1]:0;x.re=x.r;
+  if(x.r){const ex=new Set([x.id]);(function w(i){M[i].s.forEach(s=>{if(!ex.has(s)){ex.add(s);w(s)}})})(x.id);
+   let H=0;const gs=new Set();Object.values(M).forEach(z=>{if(ex.has(z.id))return;
+    if(G[z.id])gs.add(G[z.id]);else H+=z.h});gs.forEach(g=>H+=gh[g]);x.re=Math.min(x.r,H)}});
+ const ng=Object.values(M).filter(x=>!G[x.id]);
+ T=ng.reduce((a,x)=>a+x.h,0)+Object.values(gh).reduce((a,h)=>a+h,0);
+ N=ng.length+Object.keys(gh).length;
  let d=[];try{d=JSON.parse(lsGet(K.key)||"[]")}catch(e){}
  done=new Set(d.filter(i=>M[i]));sel=null;msg="";
- document.getElementById("h1").textContent=K.title;document.getElementById("foot").textContent=K.foot;
- document.getElementById("sub").textContent="Currículo "+K.curr+". Toque numa disciplina para marcá-la como concluída (toque de novo para desmarcar). Ela mostra só o que vem logo antes e logo depois.";
+ $("h1").textContent=K.title;
+ $("sub").textContent="Currículo "+K.curr+". Toque numa disciplina para ver detalhes, pré-requisitos e turmas do semestre; marcar concluída e adicionar à simulação são botões no painel.";
+ $("foot").textContent=K.foot;
  ddC.set(c.label,Object.keys(COURSES).map(k=>({v:k,t:COURSES[k].label})),id);
  ddG.set("Grade "+y,YEARS.map(v=>({v,t:c.g[v]?"Grade "+v:"Grade "+v+" (ainda não adicionada)",off:!c.g[v]})),y);
- build();info.textContent="Selecione uma disciplina.";paint()}
-function build(){
+ buildCols();paint();renderSim();
+}
+function buildCols(){
  cols.innerHTML="";const nf=Math.max(...Object.values(M).map(c=>c.f));
  for(let f=1;f<=nf;f++){
-  const list=Object.values(M).filter(c=>c.f===f),col=document.createElement("div");col.className="col";if(!list.length)continue;
-  const hh=list.filter(c=>!G[c.id]).reduce((a,c)=>a+c.h,0)+[...new Set(list.filter(c=>G[c.id]).map(c=>G[c.id]))].reduce((a,g)=>a+gh[g],0);
+  const list=Object.values(M).filter(c=>c.f===f);if(!list.length)continue;
+  const col=document.createElement("div");col.className="col";
+  const hh=list.filter(c=>!G[c.id]).reduce((a,c)=>a+c.h,0)+
+   [...new Set(list.filter(c=>G[c.id]).map(c=>G[c.id]))].reduce((a,g)=>a+gh[g],0);
   col.innerHTML=`<div class="ph">${f}ª fase<span>${hh} h/a</span><button class="pb" data-f="${f}"></button></div>`;
-  list.forEach(c=>{const d=document.createElement("div");d.className="c";d.tabIndex=0;d.id=c.id;
-   d.innerHTML=`<span class="n">${c.n}</span><small>${c.id} · ${c.h} h/a${G[c.id]?" · escolha 1 de 2":""}</small>${c.r?'<em class="rq"><i></i></em>':""}`;
-   const t=()=>{if(sel===c.id){if(done.has(c.id)){undo(c.id);save()}clr();return}msg="";
-    if(done.has(c.id))undo(c.id);else{const f=c.p.filter(p=>!done.has(p));if(f.length)msg="Não dá para marcar: faltam os pré-requisitos "+f.map(nm).join(", ")+".";else if(c.re>doneH())msg="Não dá para marcar: faltam "+(c.re-doneH())+" h/a cumpridas (exige "+c.re+" h/a de disciplinas concluídas).";else done.add(c.id)}save();pick(c.id)};
-   d.onclick=t;d.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();t()}};col.appendChild(d)});
-  cols.appendChild(col)}
+  list.forEach(c=>{const d=document.createElement("div");d.className="c";d.tabIndex=0;
+   d.dataset.id=c.id;d.setAttribute("role","button");
+   d.innerHTML=`<span class="n">${esc(c.n)}</span><small>${esc(c.id)} · ${c.h} h/a${G[c.id]?" · escolha 1 de 2":""}</small>${c.r?'<em class="rq"><i></i></em>':""}<span class="tag" hidden>na simulação</span>`;
+   d.onclick=()=>{if(sel===c.id)clr();else pick(c.id)};
+   d.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();d.onclick()}};
+   col.appendChild(d)});
+  cols.appendChild(col);
+ }
  cols.querySelectorAll(".pb").forEach(b=>b.onclick=()=>{
-  const l=Object.values(M).filter(c=>c.f==b.dataset.f&&!G[c.id]),any=Object.values(M).some(c=>c.f==b.dataset.f&&done.has(c.id));msg="";
-  if(any)Object.values(M).filter(c=>c.f==b.dataset.f).forEach(c=>undo(c.id));else{let sk=0;l.forEach(c=>{if(done.has(c.id))return;if(c.p.every(p=>done.has(p))&&c.re<=doneH())done.add(c.id);else sk++});if(sk)msg=sk+" disciplina(s) não foram marcadas por falta de pré-requisito ou de horas."}
-  save();paint();if(msg&&!sel)info.textContent=msg})}
+  const f=+b.dataset.f,any=Object.values(M).some(c=>c.f===f&&done.has(c.id));msg="";
+  if(any)Object.values(M).filter(c=>c.f===f).forEach(c=>undo(c.id));
+  else{let sk=0;Object.values(M).filter(c=>c.f===f&&!G[c.id]).forEach(c=>{
+   if(done.has(c.id))return;
+   if(c.p.every(p=>done.has(p))&&c.re<=doneH())done.add(c.id);else sk++});
+   if(sk)msg=sk+" disciplina(s) não foram marcadas por falta de pré-requisito ou de horas."}
+  save();paint()});
+}
 function paint(){
  const nn=enforce();if(nn&&!msg)msg="Desmarquei também "+nn+" disciplina(s) que dependiam dessas horas.";
- cols.querySelectorAll(".pb").forEach(b=>{b.textContent=Object.values(M).some(c=>c.f==b.dataset.f&&done.has(c.id))?"Desmarcar fase":"Concluir fase"});
- const H=doneH();Object.values(M).forEach(c=>{const e=document.getElementById(c.id);let k="c";
+ cols.querySelectorAll(".pb").forEach(b=>{b.textContent=
+  Object.values(M).some(c=>c.f==b.dataset.f&&done.has(c.id))?"Desmarcar fase":"Concluir fase"});
+ const H=doneH();
+ Object.values(M).forEach(c=>{
+  const e=cols.querySelector('[data-id="'+c.id+'"]');if(!e)return;
+  let k="c";
   if(done.has(c.id))k+=" ok";else if(c.p.every(p=>done.has(p))&&c.re<=H)k+=" av";
   if(!done.has(c.id)&&c.re>H)k+=" lk";
-  if(sel){if(c.id===sel)k+=" sel";else if(anc.has(c.id))k+=" up";else if(des.has(c.id))k+=" down"}
-  e.className=k;const bar=e.querySelector(".rq");if(bar){const q=c.re?Math.min(1,H/c.re):1;bar.firstChild.style.width=(100*q)+"%";bar.classList.toggle("full",q>=1)}});
- const gd=new Set([...done].filter(i=>G[i]).map(i=>G[i])),pct=[...done].filter(i=>!G[i]).reduce((a,i)=>a+M[i].h,0)+[...gd].reduce((a,g)=>a+gh[g],0),cnt=[...done].filter(i=>!G[i]).length+gd.size;
- document.getElementById("pt").textContent=`${(100*pct/T).toFixed(1).replace(".",",")}% concluído · ${cnt} de ${N} disciplinas · ${pct} de ${T} h/a`;
- document.getElementById("pb").style.width=(100*pct/T)+"%";
- if(sel){const c=M[sel];
-  info.innerHTML=`<h2>${c.n}</h2><p><b>${c.id}</b> · ${c.f}ª fase · ${c.h} h/a</p>
-  <p><b>Pré-requisitos diretos:</b> ${c.p.length?c.p.map(nm).join(", "):"nenhuma disciplina"}${note(c)?". "+note(c):""}</p>${c.r?reqLine(c):""}
-  <p><b>Libera diretamente:</b> ${c.s.length?c.s.map(nm).join(", "):"nenhuma"}</p>${msg?`<p style="color:var(--down)"><b>${msg}</b></p>`:""}`}}
-document.getElementById("bClr").onclick=clr;
-document.getElementById("wrap").onclick=e=>{if(e.target.id==="wrap"||e.target.id==="cols"||e.target.classList.contains("col"))clr()};
-{const b=document.getElementById("bRst");let tm;b.onclick=()=>{if(b.dataset.ask){clearTimeout(tm);delete b.dataset.ask;b.textContent="Zerar progresso";done.clear();save();clr()}else{b.dataset.ask=1;b.textContent="Toque de novo para apagar tudo";tm=setTimeout(()=>{delete b.dataset.ask;b.textContent="Zerar progresso"},4000)}}}
-const lc=lsGet("curso"),lg=lsGet("grade");load(COURSES[lc]?lc:"meca",lg||"2016");
+  const m=matchCurr(c),planned=m&&plan.includes(m.offer.code);
+  if(planned)k+=" planned";
+  if(sel){if(c.id===sel)k+=" sel";else if(anc.has(c.id))k+=" up";
+   else if(des.has(c.id))k+=" down";else k+=" dim"}
+  e.className=k;
+  const tag=e.querySelector(".tag");if(tag)tag.hidden=!planned;
+  const bar=e.querySelector(".rq");
+  if(bar){const q=c.re?Math.min(1,H/c.re):1;bar.firstChild.style.width=(100*q)+"%";
+   bar.classList.toggle("full",q>=1)}
+ });
+ const gd=new Set([...done].filter(i=>G[i]).map(i=>G[i])),
+  pct=[...done].filter(i=>!G[i]).reduce((a,i)=>a+M[i].h,0)+[...gd].reduce((a,g)=>a+gh[g],0),
+  cnt=[...done].filter(i=>!G[i]).length+gd.size;
+ $("pt").textContent=(100*pct/T).toFixed(1).replace(".",",")+"% concluído · "+cnt+" de "+N+
+  " disciplinas · "+pct+" de "+T+" h/a";
+ $("pb").style.width=(100*pct/T)+"%";
+ renderInfo();
+}
+
+/* ---------- abas e ações ---------- */
+function switchTab(sim){
+ $("tabFlux").setAttribute("aria-selected",!sim);
+ $("tabSim").setAttribute("aria-selected",sim);
+ $("secFlux").hidden=sim;$("secSim").hidden=!sim;
+ if(sim)renderSim();
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+$("tabFlux").onclick=()=>switchTab(false);
+$("tabSim").onclick=()=>switchTab(true);
+$("bClr").onclick=clr;
+$("wrap").onclick=e=>{if(["wrap","cols"].includes(e.target.id)||e.target.classList.contains("col"))clr()};
+(function(){const b=$("bRst");let tm;b.onclick=()=>{
+ if(b.dataset.ask){clearTimeout(tm);delete b.dataset.ask;b.textContent="Zerar progresso";
+  done.clear();save();clr()}
+ else{b.dataset.ask=1;b.textContent="Toque de novo para apagar tudo";
+  tm=setTimeout(()=>{delete b.dataset.ask;b.textContent="Zerar progresso"},4000)}}})();
+$("chkMine").onchange=()=>{comboIdx=0;savePlan();renderSim();renderInfo()};
+$("chkRooms").onchange=()=>{savePlan();renderSim();renderInfo()};
+$("search").addEventListener("input",renderResults);
+$("pgPrev").onclick=()=>{if(combos.length){comboIdx=(comboIdx-1+combos.length)%combos.length;renderSim()}};
+$("pgNext").onclick=()=>{if(combos.length){comboIdx=(comboIdx+1)%combos.length;renderSim()}};
+$("bClearPlan").onclick=()=>{plan=[];excluded=new Set();comboIdx=0;simMsg="Plano limpo.";
+ savePlan();paint();renderSim();syncHash()};
+$("bAvail").onclick=()=>{
+ const av=Object.values(M).filter(isAvail);
+ if(!av.length){simMsg="Nenhuma disciplina disponível agora (tudo concluído ou bloqueado por pré-requisito/horas).";renderSim();return}
+ const fase=Math.min(...av.map(c=>c.f));
+ const alvo=av.filter(c=>c.f===fase),added=[],semTurma=[];
+ alvo.forEach(c=>{const m=matchCurr(c);
+  if(!m)semTurma.push(c.n);
+  else if(!plan.includes(m.offer.code)){plan.push(m.offer.code);added.push(c.n)}});
+ comboIdx=0;savePlan();paint();renderSim();syncHash();
+ simMsg="Disponíveis da "+fase+"ª fase: "+(added.length?added.join(", ")+" entraram na simulação.":"já estavam na simulação.")+
+  (semTurma.length?" Sem turma em "+semLabel(sem)+": "+semTurma.join(", ")+".":"");
+ renderSim();
+};
+$("bCopy").onclick=async()=>{
+ const code=plan.length?"#p="+plan.join(",")+"&s="+sem:"";
+ if(!code){simMsg="Plano vazio: nada para copiar.";renderSimMsg();return}
+ try{await navigator.clipboard.writeText(code);
+  simMsg="Código do plano copiado ("+code+"). Cole no fim do endereço da página para abrir o mesmo plano."}
+ catch(e){simMsg="Copie manualmente o código do plano: "+code}
+ renderSimMsg();
+};
+$("bImg").onclick=()=>{
+ const combo=combos[comboIdx]||[];
+ if(!combo.length){simMsg="Monte uma combinação antes de exportar a imagem.";renderSimMsg();return}
+ const W=1280,H=820,x0=70,y0=70,cw=(W-x0-16)/6,ch=H-y0-16,T0=450,T1=1320;
+ const cv=document.createElement("canvas");cv.width=W;cv.height=H;
+ const g=cv.getContext("2d");
+ g.fillStyle="#ffffff";g.fillRect(0,0,W,H);
+ g.fillStyle="#14213a";g.font="600 22px 'IBM Plex Sans',sans-serif";
+ g.fillText("Grade do semestre "+semLabel(sem)+" · UFSC Joinville",16,34);
+ g.font="14px 'IBM Plex Sans',sans-serif";g.fillStyle="#5d6b82";
+ g.fillText(plan.length+" disciplinas · "+planCredits()+" créditos · combinação "+(comboIdx+1)+" de "+combos.length,16,56);
+ g.strokeStyle="#c9d3df";g.lineWidth=1;
+ for(let d=0;d<6;d++){const x=x0+d*cw;
+  g.fillStyle="#14213a";g.font="600 15px 'IBM Plex Sans',sans-serif";g.textAlign="center";
+  g.fillText(DAYS[d+2],x+cw/2,y0-8);g.textAlign="left";
+  g.strokeRect(x,y0,cw,ch)}
+ g.font="11px 'IBM Plex Sans',sans-serif";g.fillStyle="#5d6b82";
+ for(let m=T0;m<=T1;m+=60){const y=y0+(m-T0)/(T1-T0)*ch;
+  g.fillText(fmtTime(m),26,y+4);
+  g.beginPath();g.moveTo(x0,y);g.lineTo(W-16,y);g.stroke()}
+ combo.forEach(({code,off,t})=>t.aulas.forEach(a=>{
+  const x=x0+(a.dia-2)*cw+3,y=y0+(a.ini-T0)/(T1-T0)*ch,
+   h=Math.max(30,a.count*50/(T1-T0)*ch);
+  g.fillStyle=colorOf(code);
+  g.beginPath();g.roundRect(x,y,cw-6,h,6);g.fill();
+  g.fillStyle="#fff";g.font="600 12px 'IBM Plex Sans',sans-serif";
+  g.fillText(code+" · "+t.id,x+6,y+16);
+  g.font="11px 'IBM Plex Sans',sans-serif";
+  g.fillText(fmtTime(a.ini)+"–"+fmtTime(a.ini+a.count*50)+
+   ($("chkRooms").checked&&a.sala?" · "+a.sala:""),x+6,y+32);
+  const nm2=off.name.length>26?off.name.slice(0,25)+"…":off.name;
+  if(h>52)g.fillText(nm2,x+6,y+48);
+ }));
+ const a=document.createElement("a");
+ a.download="grade-"+semLabel(sem)+".png";a.href=cv.toDataURL("image/png");a.click();
+};
+
+/* ---------- início ---------- */
+(function init(){
+ /* plano salvo / vindo do endereço (#p=COD,COD&s=20271) */
+ let saved=null;try{saved=JSON.parse(lsGet("simulacao")||"null")}catch(e){}
+ if(saved){if(SEMESTERS.includes(saved.sem))sem=saved.sem;
+  plan=Array.isArray(saved.plan)?saved.plan:[];
+  excluded=new Set(saved.excluded||[]);
+  if(saved.mine===false)$("chkMine").checked=false;
+  if(saved.rooms)$("chkRooms").checked=true}
+ try{const h=new URLSearchParams(location.hash.replace(/^#/,""));
+  if(h.get("p")){plan=h.get("p").split(",").filter(Boolean);
+   if(SEMESTERS.includes(h.get("s")))sem=h.get("s")}}
+ catch(e){}
+ const lc=lsGet("curso"),lg=lsGet("grade"),lsem=lsGet("semestre");
+ if(!plan.length&&SEMESTERS.includes(lsem))sem=lsem;
+ load(COURSES[lc]?lc:"meca",lg||"2016");
+ loadOffer(sem);
+ $("foot2").innerHTML="Simulador não oficial, inspirado no <a href=\"https://matrufsc.github.io/\" target=\"_blank\" rel=\"noopener\">MatrUFSC</a>: "+
+  "turmas, professores, vagas e horários vêm dos dados públicos do CAGR republicados pelo MatrUFSC (campus Joinville), "+
+  "buscados ao abrir a página. A matrícula de verdade é no CAGR — confira lá antes de fechar. "+
+  "Progresso e plano ficam salvos neste navegador; o plano também vai no endereço da página (#p=…) para compartilhar.";
+})();
+
