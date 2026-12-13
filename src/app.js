@@ -372,7 +372,7 @@ function paint(){
   const m=matchCurr(c),planned=m&&plan.includes(m.offer.code);
   if(planned)k+=" planned";
   if(sel){if(c.id===sel)k+=" sel";else if(anc.has(c.id))k+=" up";
-   else if(des.has(c.id))k+=" down";else k+=" dim"}
+   else if(des.has(c.id))k+=" down"}
   e.className=k;
   e.setAttribute("aria-pressed",done.has(c.id)?"true":"false");
   const tag=e.querySelector(".tag");if(tag)tag.hidden=!planned;
