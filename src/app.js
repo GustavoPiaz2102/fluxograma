@@ -47,23 +47,51 @@ function parseOffer(json){
  });
  offer=json;
 }
+function offerValida(j){
+ return !!(j&&Array.isArray(j.disciplinas)&&j.disciplinas.length&&
+  j.disciplinas.some(d=>Array.isArray(d)&&d[0]&&Array.isArray(d[2])&&d[2].length));
+}
+function renderOfferStatus(){
+ const el=$("offerStatus");if(!el)return;
+ const n=byCode.size;
+ if(offerState==="ok")
+  el.innerHTML="Turmas de "+semLabel(sem)+" atualizadas da fonte pública do MatrUFSC/CAGR ("+n+" disciplinas ofertadas em Joinville).";
+ else if(offerState==="snapshot")
+  el.innerHTML="Usando os dados salvos de "+semLabel(sem)+" ("+n+" disciplinas, extraídos do CAGR em "+
+   esc(offer&&offer.data_extracao||"—")+"); a fonte ao vivo não respondeu agora. A busca e o plano funcionam normalmente com esses dados.";
+ else if(offerState==="loading")
+  el.innerHTML="Carregando turmas de "+semLabel(sem)+"…";
+ else
+  el.innerHTML='<span class="err">'+esc(offerErr)+'</span> <button id="bRetryOffer" type="button">Tentar de novo</button>';
+ const b=$("bRetryOffer");if(b)b.onclick=()=>loadOffer(sem);
+}
 async function loadOffer(s){
  sem=s;lsSet("semestre",s);
- if(offerCache[s]){parseOffer(offerCache[s]);offerState="ok";afterOffer();return}
- offerState="loading";offerErr="";renderInfo();renderSim();
+ if(offerCache[s]&&offerValida(offerCache[s])){parseOffer(offerCache[s]);offerState="ok";afterOffer();return}
+ /* retrato embutido entra já: busca e plano funcionam sem rede */
+ if(s==="20271"&&typeof SNAPSHOT_20271!=="undefined"&&offerValida(SNAPSHOT_20271)){
+  parseOffer(SNAPSHOT_20271);offerState="snapshot";afterOffer();
+ }else{offerState="loading";offerErr="";renderInfo();renderSim()}
  const url="https://matrufsc.github.io/data/"+s.slice(0,4)+"/"+s+"-JOI.json";
  try{
-  const r=await fetch(url,{cache:"no-cache"});
+  const ctl=("AbortController" in window)?new AbortController():null;
+  const tm=ctl?setTimeout(()=>ctl.abort(),6000):null;
+  const r=await fetch(url,{cache:"no-cache",signal:ctl?ctl.signal:undefined});
+  if(tm)clearTimeout(tm);
   if(!r.ok)throw new Error("HTTP "+r.status);
-  const j=await r.json();offerCache[s]=j;parseOffer(j);offerState="ok";
+  const j=await r.json();
+  if(!offerValida(j))throw new Error("resposta vazia ou em formato inesperado");
+  offerCache[s]=j;parseOffer(j);offerState="ok";offerErr="";afterOffer();
  }catch(e){
-  if(s==="20271"&&SNAPSHOT_20271){offerCache[s]=SNAPSHOT_20271;parseOffer(SNAPSHOT_20271);offerState="snapshot"}
-  else{offerState="error";offerErr="Não consegui carregar as turmas de "+semLabel(s)+
-   " da fonte pública do MatrUFSC ("+url+"). Sem inventar horário: tente de novo em instantes.";byCode=new Map();byName=new Map();offer=null}
+  if(offerState==="snapshot"){renderOfferStatus();return}
+  offerState="error";
+  offerErr="Não consegui carregar as turmas de "+semLabel(s)+
+   " da fonte pública do MatrUFSC ("+url+") e não há retrato embutido para este semestre. "+
+   "Sem inventar horário: confira a conexão e tente de novo.";
+  byCode=new Map();byName=new Map();offer=null;afterOffer();
  }
- afterOffer();
 }
-function afterOffer(){comboIdx=0;paint();renderSim();syncHash();const f=$("foot2");if(offer&&offer.data_extracao&&!f.dataset.ext){f.dataset.ext=1;f.innerHTML+=" Dados de "+semLabel(sem)+" extraídos do CAGR em "+esc(offer.data_extracao)+(offerState==="snapshot"?" (retrato embutido, fonte ao vivo inacessível agora)":"")+"."}}
+function afterOffer(){comboIdx=0;paint();renderSim();renderOfferStatus();syncHash();const f=$("foot2");if(offer&&offer.data_extracao&&!f.dataset.ext){f.dataset.ext=1;f.innerHTML+=" Dados de "+semLabel(sem)+" extraídos do CAGR em "+esc(offer.data_extracao)+(offerState==="snapshot"?" (retrato embutido, fonte ao vivo inacessível agora)":"")+"."}}
 /* disciplina do currículo -> oferta (código exato ou mesmo nome) */
 function matchCurr(c){
  if(!byCode.size)return null;
@@ -215,7 +243,10 @@ function renderGrid(items){
 /* ---------- busca de disciplinas (optativas etc.) ---------- */
 function renderResults(){
  const q=norm($("search").value),box=$("results");
- if(!q||offerState==="loading"||offerState==="error"){box.innerHTML="";return}
+ if(!q){box.innerHTML="";return}
+ if(!byCode.size){box.innerHTML='<p class="err">Ainda não há dados de turmas carregados, então a busca não tem o que mostrar. '+
+  (offerState==="loading"?"Aguarde um instante.":"Veja o aviso acima e tente de novo.")+"</p>";return}
+ if(q.length<2){box.innerHTML='<p class="empty">Digite pelo menos 2 letras ou números para buscar (ex.: EMB5641, controle).</p>';return}
  const hits=[...byCode.values()].filter(o=>norm(o.code+" "+o.name).includes(q)).slice(0,30);
  if(!hits.length){box.innerHTML='<p class="empty">Nenhuma disciplina ofertada em '+semLabel(sem)+' com esse termo no campus Joinville.</p>';return}
  box.innerHTML=hits.map(o=>{const c=currForOffer(o.code),inPlan=plan.includes(o.code);
@@ -391,6 +422,7 @@ $("pgNext").onclick=()=>{if(combos.length){comboIdx=(comboIdx+1)%combos.length;r
 $("bClearPlan").onclick=()=>{plan=[];excluded=new Set();comboIdx=0;simMsg="Plano limpo.";
  savePlan();paint();renderSim();syncHash()};
 $("bAvail").onclick=()=>{
+ if(!byCode.size){simMsg="Ainda não há dados de turmas carregados, então não dá para montar o plano. Veja o aviso acima da busca e tente de novo.";renderSim();return}
  const av=Object.values(M).filter(isAvail);
  if(!av.length){simMsg="Nenhuma disciplina disponível agora (tudo concluído ou bloqueado por pré-requisito/horas).";renderSim();return}
  const fase=Math.min(...av.map(c=>c.f));
