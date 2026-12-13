@@ -259,7 +259,7 @@ function renderResults(){
 
 /* ---------- painel de detalhes ---------- */
 function renderInfo(){
- if(!sel){info.textContent=msg||"Selecione uma disciplina.";return}
+ if(!sel){info.textContent=msg||"Clique numa disciplina para marcar como concluída (clique de novo para desmarcar) e ver os detalhes dela aqui.";return}
  const c=M[sel],m=matchCurr(c),inPlan=m&&plan.includes(m.offer.code);
  const missing=c.p.filter(p=>!done.has(p));
  let turmasHtml="";
@@ -336,7 +336,7 @@ function load(id,y){
  let d=[];try{d=JSON.parse(lsGet(K.key)||"[]")}catch(e){}
  done=new Set(d.filter(i=>M[i]));sel=null;msg="";
  $("h1").textContent=K.title;
- $("sub").textContent="Currículo "+K.curr+". Toque numa disciplina para ver detalhes, pré-requisitos e turmas do semestre; marcar concluída e adicionar à simulação são botões no painel.";
+ $("sub").textContent="Currículo "+K.curr+". Clique numa disciplina para marcar/desmarcar como concluída e ver detalhes, pré-requisitos e turmas do semestre no painel abaixo.";
  $("foot").textContent=K.foot;
  ddC.set(c.label,Object.keys(COURSES).map(k=>({v:k,t:COURSES[k].label})),id);
  ddG.set("Grade "+y,YEARS.map(v=>({v,t:c.g[v]?"Grade "+v:"Grade "+v+" (ainda não adicionada)",off:!c.g[v]})),y);
@@ -349,28 +349,20 @@ function buildCols(){
   const col=document.createElement("div");col.className="col";
   const hh=list.filter(c=>!G[c.id]).reduce((a,c)=>a+c.h,0)+
    [...new Set(list.filter(c=>G[c.id]).map(c=>G[c.id]))].reduce((a,g)=>a+gh[g],0);
-  col.innerHTML=`<div class="ph">${f}ª fase<span>${hh} h/a</span><button class="pb" data-f="${f}"></button></div>`;
+  col.innerHTML=`<div class="ph">${f}ª fase<span>${hh} h/a</span></div>`;
   list.forEach(c=>{const d=document.createElement("div");d.className="c";d.tabIndex=0;
    d.dataset.id=c.id;d.setAttribute("role","button");
    d.innerHTML=`<span class="n">${esc(c.n)}</span><small>${esc(c.id)} · ${c.h} h/a${G[c.id]?" · escolha 1 de 2":""}</small>${c.r?'<em class="rq"><i></i></em>':""}<span class="tag" hidden>na simulação</span>`;
-   d.onclick=()=>{if(sel===c.id)clr();else pick(c.id)};
+   /* clique no cartão marca/desmarca a disciplina (comportamento original)
+      e já deixa o painel de detalhes nela; bloqueada só avisa no painel */
+   d.onclick=()=>{sel=c.id;anc=new Set(c.p);des=new Set(c.s);toggleDone(c)};
    d.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();d.onclick()}};
    col.appendChild(d)});
   cols.appendChild(col);
  }
- cols.querySelectorAll(".pb").forEach(b=>b.onclick=()=>{
-  const f=+b.dataset.f,any=Object.values(M).some(c=>c.f===f&&done.has(c.id));msg="";
-  if(any)Object.values(M).filter(c=>c.f===f).forEach(c=>undo(c.id));
-  else{let sk=0;Object.values(M).filter(c=>c.f===f&&!G[c.id]).forEach(c=>{
-   if(done.has(c.id))return;
-   if(c.p.every(p=>done.has(p))&&c.re<=doneH())done.add(c.id);else sk++});
-   if(sk)msg=sk+" disciplina(s) não foram marcadas por falta de pré-requisito ou de horas."}
-  save();paint()});
 }
 function paint(){
  const nn=enforce();if(nn&&!msg)msg="Desmarquei também "+nn+" disciplina(s) que dependiam dessas horas.";
- cols.querySelectorAll(".pb").forEach(b=>{b.textContent=
-  Object.values(M).some(c=>c.f==b.dataset.f&&done.has(c.id))?"Desmarcar fase":"Concluir fase"});
  const H=doneH();
  Object.values(M).forEach(c=>{
   const e=cols.querySelector('[data-id="'+c.id+'"]');if(!e)return;
@@ -382,6 +374,7 @@ function paint(){
   if(sel){if(c.id===sel)k+=" sel";else if(anc.has(c.id))k+=" up";
    else if(des.has(c.id))k+=" down";else k+=" dim"}
   e.className=k;
+  e.setAttribute("aria-pressed",done.has(c.id)?"true":"false");
   const tag=e.querySelector(".tag");if(tag)tag.hidden=!planned;
   const bar=e.querySelector(".rq");
   if(bar){const q=c.re?Math.min(1,H/c.re):1;bar.firstChild.style.width=(100*q)+"%";
@@ -393,6 +386,7 @@ function paint(){
  $("pt").textContent=(100*pct/T).toFixed(1).replace(".",",")+"% concluído · "+cnt+" de "+N+
   " disciplinas · "+pct+" de "+T+" h/a";
  $("pb").style.width=(100*pct/T)+"%";
+ const fm=$("fluxMsg");if(fm){fm.textContent=msg;fm.style.display=msg?"":"none"}
  renderInfo();
 }
 

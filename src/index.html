@@ -8,7 +8,7 @@
 <link rel="icon" href="data:,">
 <title>Fluxograma + MatrUFSC · UFSC Joinville</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261213b">
+<link rel="stylesheet" href="styles.css?v=20261213c">
 </head>
 <body>
 <header>
@@ -36,9 +36,11 @@
   <span><b style="display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px;background:var(--done,#2e8b57)"></b>concluída</span>
   <span><b style="display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px;background:var(--avail,#3b82f6)"></b>disponível para cursar</span>
   <span><b style="display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px;background:var(--plan,#7c3aed)"></b>na simulação de matrícula</span>
+  <span style="color:var(--text,#14213a);font-weight:600">Clique numa disciplina para marcar/desmarcar como concluída.</span>
  </div>
+ <div id="fluxMsg" role="status" style="display:none;padding:2px 16px 6px;color:var(--down,#d9780f);font-weight:600"></div>
  <div id="wrap"><div id="cols"></div></div>
- <div id="info" class="panel">Selecione uma disciplina.</div>
+ <div id="info" class="panel">Clique numa disciplina para marcar como concluída (clique de novo para desmarcar) e ver os detalhes dela aqui.</div>
 </section>
 <section id="secSim" role="tabpanel" hidden>
  <div class="simtools" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:14px 16px 4px">
@@ -133,7 +135,7 @@
 </script>
 <p class="foot" id="foot" style="margin:6px 16px 26px"></p>
 <p class="foot" id="foot2" style="margin:6px 16px 26px"></p>
-<script src="data.js?v=20261213b"></script>
-<script src="app.js?v=20261213b"></script>
+<script src="data.js?v=20261213c"></script>
+<script src="app.js?v=20261213c"></script>
 </body>
 </html>

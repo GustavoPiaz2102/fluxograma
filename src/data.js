@@ -181,7 +181,7 @@ aero:{label:"Aeroespacial",g:{"2016":{curr:"20161",key:"aerodone",title:"Engenha
 ["EMB5045","Trabalho de Conclusão de Curso",10,72,"EMB5044"],
 ["EMB5046","Estágio Curricular Obrigatório",10,396,"","Exige 3456 h cumpridas. Alternativa: Estágio I + II (EMB5443 e EMB5444, 198 h/a cada)."]
 ],
- foot:"Disciplinas obrigatórias das fases 1 a 10. Nas fases 8 e 9 há três escolhas de uma entre duas disciplinas (marcadas como “escolha 1 de 2”); cada escolha conta uma vez no progresso, e o botão da fase não as marca sozinho. Faltam no fluxograma: 252 h/a de optativas (ou uma ênfase) e 180 h de Atividades Complementares. Os destaques mostram só ligações diretas; as exigências de horas aparecem no detalhe. Seu progresso fica salvo neste navegador."},"2025":{curr:"20251",key:"aero25done",title:"Engenharia Aeroespacial · UFSC Joinville",G:{EMB5418:"A",EMB5424:"A",EMB5414:"B",EMB5415:"B",EMB5425:"C",EMB5416:"C"},C:[
+ foot:"Disciplinas obrigatórias das fases 1 a 10. Nas fases 8 e 9 há três escolhas de uma entre duas disciplinas (marcadas como “escolha 1 de 2”); cada escolha conta uma vez no progresso. Faltam no fluxograma: 252 h/a de optativas (ou uma ênfase) e 180 h de Atividades Complementares. Os destaques mostram só ligações diretas; as exigências de horas aparecem no detalhe. Seu progresso fica salvo neste navegador."},"2025":{curr:"20251",key:"aero25done",title:"Engenharia Aeroespacial · UFSC Joinville",G:{EMB5418:"A",EMB5424:"A",EMB5414:"B",EMB5415:"B",EMB5425:"C",EMB5416:"C"},C:[
 ["EMB5001","Cálculo Diferencial e Integral I",1,72,""],
 ["EMB5005","Geometria Analítica",1,72,""],
 ["EMB5036","Química para Engenharia",1,72,""],
@@ -243,7 +243,7 @@ aero:{label:"Aeroespacial",g:{"2016":{curr:"20161",key:"aerodone",title:"Engenha
 ["EMB5045","Trabalho de Conclusão de Curso",10,72,"EMB5044"],
 ["EMB5046","Estágio Curricular Obrigatório",10,396,"","Exige 3000 h cumpridas em disciplinas obrigatórias. Alternativa: Estágio I + II (EMB5443 e EMB5444, 198 h/a cada)."]
 ],
- foot:"Disciplinas obrigatórias das fases 1 a 10. Nas fases 8 e 9 há três escolhas de uma entre duas disciplinas (marcadas como “escolha 1 de 2”); cada escolha conta uma vez no progresso, e o botão da fase não as marca sozinho. O estágio aparece como EMB5046 (396 h/a); a alternativa é Estágio I + II. Faltam no fluxograma: 180 h/a de optativas, 486 h/a de extensão (18 h/a já estão na Metodologia de Projeto; o resto é 288 h/a em optativas de extensão e 180 h/a em ações) e 108 h/a de Atividades Complementares. Seu progresso fica salvo neste navegador."}}},
+ foot:"Disciplinas obrigatórias das fases 1 a 10. Nas fases 8 e 9 há três escolhas de uma entre duas disciplinas (marcadas como “escolha 1 de 2”); cada escolha conta uma vez no progresso. O estágio aparece como EMB5046 (396 h/a); a alternativa é Estágio I + II. Faltam no fluxograma: 180 h/a de optativas, 486 h/a de extensão (18 h/a já estão na Metodologia de Projeto; o resto é 288 h/a em optativas de extensão e 180 h/a em ações) e 108 h/a de Atividades Complementares. Seu progresso fica salvo neste navegador."}}},
 bct:{label:"Ciência e Tecnologia",g:{"2016":{curr:"20161",key:"bctdone16",title:"Bacharelado em Ciência e Tecnologia · UFSC Joinville",G:{},C:[
 ["EMB5001","Cálculo Diferencial e Integral I",1,72,""],
 ["EMB5005","Geometria Analítica",1,72,""],
