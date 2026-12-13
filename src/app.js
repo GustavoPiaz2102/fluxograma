@@ -19,11 +19,7 @@ let offer=null,offerState="loading",offerErr="",byCode=new Map(),byName=new Map(
 let plan=[],excluded=new Set(),comboIdx=0,combos=[],combosTrunc=false,simMsg="";
 const cols=$("cols"),info=$("info");
 
-/* ---------- tema ---------- */
-(function(){const t=lsGet("tema");if(t)document.documentElement.dataset.theme=t;
- $("bTheme").onclick=()=>{const curT=document.documentElement.dataset.theme||
-  (matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
-  const n=curT==="dark"?"light":"dark";document.documentElement.dataset.theme=n;lsSet("tema",n)};})();
+/* ---------- tema: tratado no script independente, junto das abas ---------- */
 
 /* ---------- fluxograma: núcleo (mesma lógica do site atual) ---------- */
 const save=()=>lsSet(K.key,JSON.stringify([...done]));
@@ -185,16 +181,21 @@ function renderSim(){
 }
 function renderGrid(items){
  const week=$("week"),H=609,T0=450,T1=1320; /* 07:30–22:00, 0,7px/min */
- let html='<div class="dh"></div>'+[2,3,4,5,6,7].map(d=>`<div class="dh">${DAYS[d]}</div>`).join("");
- html+='<div class="tcol" style="height:'+H+'px">'+
+ /* grade sempre visível, mesmo com o plano vazio; só o paginador some */
+ $("pager").style.display=plan.length?"flex":"none";
+ $("gridEmpty").style.display=plan.length?"none":"";
+ $("planHint").style.display=plan.length?"":"none";
+ const dh='style="font-weight:700;text-align:center;padding:8px 4px;border-bottom:1px solid var(--line,#c9d3df);font-size:13px"';
+ let html='<div class="dh" '+dh+'></div>'+[2,3,4,5,6,7].map(d=>`<div class="dh" ${dh}>${DAYS[d]}</div>`).join("");
+ html+='<div class="tcol" style="position:relative;border-right:1px solid var(--line,#c9d3df);height:'+H+'px">'+
   Array.from({length:15},(_,i)=>450+i*60).filter(m=>m<=1320)
-   .map(m=>`<span class="tlab" style="top:${(m-T0)/(T1-T0)*H}px">${fmtTime(m)}</span>`).join("")+"</div>";
+   .map(m=>`<span class="tlab" style="position:absolute;right:6px;transform:translateY(-50%);font-size:10px;color:var(--muted,#5d6b82);top:${(m-T0)/(T1-T0)*H}px">${fmtTime(m)}</span>`).join("")+"</div>";
  const combo=combos[comboIdx]||[];
  for(let d=2;d<=7;d++){
-  html+='<div class="dcol" style="height:'+H+'px">';
+  html+='<div class="dcol" style="position:relative;border-right:1px solid var(--line,#c9d3df);height:'+H+'px">';
   combo.forEach(({code,off,t})=>t.aulas.filter(a=>a.dia===d).forEach(a=>{
    const top=(a.ini-T0)/(T1-T0)*H,h=Math.max(26,a.count*50/(T1-T0)*H);
-   html+=`<div class="blk" style="top:${top}px;height:${h}px;background:${colorOf(code)}" title="${esc(off.name)} · turma ${esc(t.id)}">
+   html+=`<div class="blk" style="position:absolute;left:3px;right:3px;border-radius:6px;padding:4px 6px;font-size:11px;line-height:1.25;color:#fff;overflow:hidden;top:${top}px;height:${h}px;background:${colorOf(code)}" title="${esc(off.name)} · turma ${esc(t.id)}">
     <b>${esc(code)} · ${esc(t.id)}</b><span>${fmtTime(a.ini)}–${fmtTime(a.ini+a.count*50)}${$("chkRooms").checked&&a.sala?" · "+esc(a.sala):""}</span></div>`}));
   html+="</div>";
  }

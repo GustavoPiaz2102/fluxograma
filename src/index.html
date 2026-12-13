@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
+<script>try{var t=localStorage.getItem("tema");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="icon" href="data:,">
 <title>Fluxograma + MatrUFSC · UFSC Joinville</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -17,61 +18,63 @@
  </div>
  <div class="tools">
   <span class="dd" id="ddc"></span><span class="dd" id="ddg"></span>
-  <button id="bTheme" title="Alternar tema claro/escuro">Tema</button>
+  <button type="button" id="bTheme" title="Alternar tema claro/escuro" aria-pressed="false">Tema</button>
   <button id="bClr">Limpar seleção</button>
   <button id="bRst">Zerar progresso</button>
  </div>
 </header>
 <div class="prog"><span id="pt"></span> · <span class="plansum" id="planSum"></span><div class="bar"><i id="pb"></i></div></div>
-<nav class="tabs" aria-label="Abas"><div class="row" role="tablist">
+<nav class="tabs" aria-label="Abas" style="padding:8px 16px 0"><div class="row" role="tablist">
  <button type="button" class="tab" id="tabFlux" role="tab" aria-selected="true" aria-controls="secFlux">Fluxograma</button>
  <button type="button" class="tab" id="tabSim" role="tab" aria-selected="false" aria-controls="secSim">Simular matrícula<span class="badge" id="simBadge" hidden>0</span></button>
 </div></nav>
 <main>
 <section id="secFlux" role="tabpanel">
  <div class="leg">
-  <span><b style="background:#e0605a"></b>pré-requisito direto (vem antes)</span>
-  <span><b style="background:var(--down)"></b>liberada direto por ela (vem depois)</span>
-  <span><b style="background:var(--done)"></b>concluída</span>
-  <span><b style="background:var(--avail)"></b>disponível para cursar</span>
-  <span><b style="background:var(--plan)"></b>na simulação de matrícula</span>
+  <span><b style="display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px;background:#e0605a"></b>pré-requisito direto (vem antes)</span>
+  <span><b style="display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px;background:var(--down,#d9780f)"></b>liberada direto por ela (vem depois)</span>
+  <span><b style="display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px;background:var(--done,#2e8b57)"></b>concluída</span>
+  <span><b style="display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px;background:var(--avail,#3b82f6)"></b>disponível para cursar</span>
+  <span><b style="display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px;background:var(--plan,#7c3aed)"></b>na simulação de matrícula</span>
  </div>
  <div id="wrap"><div id="cols"></div></div>
  <div id="info" class="panel">Selecione uma disciplina.</div>
 </section>
 <section id="secSim" role="tabpanel" hidden>
- <div class="simtools">
+ <div class="simtools" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:14px 16px 4px">
   <button id="bAvail" class="primary">Montar com as disponíveis</button>
-  <label class="chk"><input type="checkbox" id="chkMine" checked> Só turmas do meu curso</label>
-  <label class="chk"><input type="checkbox" id="chkRooms"> Mostrar salas</label>
-  <span class="sp"></span>
+  <label class="chk" style="display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid var(--line,#c9d3df);border-radius:6px;background:var(--card,#fff);cursor:pointer;min-height:36px"><input type="checkbox" id="chkMine" checked style="width:18px;height:18px;margin:0"> Só turmas do meu curso</label>
+  <label class="chk" style="display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid var(--line,#c9d3df);border-radius:6px;background:var(--card,#fff);cursor:pointer;min-height:36px"><input type="checkbox" id="chkRooms" style="width:18px;height:18px;margin:0"> Mostrar salas</label>
+  <span class="sp" style="flex:1"></span>
   <button id="bCopy">Copiar código do plano</button>
   <button id="bImg">Exportar imagem</button>
   <button id="bClearPlan">Limpar plano</button>
  </div>
- <div class="searchbox">
-  <input id="search" type="search" placeholder="Buscar disciplina para adicionar (código ou nome) — ex.: EMB5641, controle, optativa…" autocomplete="off">
+ <div class="searchbox" style="padding:10px 16px 0">
+  <input id="search" type="search" placeholder="Buscar disciplina para adicionar (código ou nome) — ex.: EMB5641, controle, optativa…" autocomplete="off" style="width:100%;max-width:640px;box-sizing:border-box;padding:10px 12px;min-height:44px;font:inherit;border:1px solid var(--line,#c9d3df);border-radius:8px;background:var(--card,#fff);color:inherit">
  </div>
- <div id="results"></div>
+ <div id="results" style="margin:8px 16px 0"></div>
  <div id="simMsg" style="padding:8px 16px 0"></div>
- <div class="simgrid">
-  <div class="panel">
-   <h2>Disciplinas do plano <span id="planCredits" style="color:var(--muted);font-weight:400;font-size:13px"></span></h2>
-   <div id="planList"></div>
-   <p class="empty" id="planHint">Desmarque uma turma para excluí-la das combinações (professor, horário ou vagas que você não quer).</p>
+ <div class="simgrid" style="padding:14px 16px">
+  <div class="panel" style="padding:14px;border:1px solid var(--line,#c9d3df);border-radius:10px;background:var(--card,#fff);margin-bottom:14px">
+   <h2 style="margin:0 0 8px;font-size:16px">Disciplinas do plano <span id="planCredits" style="color:var(--muted,#5d6b82);font-weight:400;font-size:13px"></span></h2>
+   <div id="planList"><p class="empty" style="color:var(--muted,#5d6b82);padding:14px 4px;margin:0">Nada aqui ainda. Busque uma disciplina acima, use “Montar com as disponíveis” ou adicione pelo painel da disciplina no fluxograma.</p></div>
+   <p class="empty" id="planHint" style="display:none">Desmarque uma turma para excluí-la das combinações (professor, horário ou vagas que você não quer).</p>
   </div>
-  <div class="panel">
-   <h2>Grade do semestre <span id="gridSem" style="color:var(--muted);font-weight:400;font-size:13px"></span></h2>
-   <div class="pager"><button id="pgPrev" aria-label="Combinação anterior">‹</button><span id="pgInfo">—</span><button id="pgNext" aria-label="Próxima combinação">›</button></div>
-   <div id="gridwrap"><div id="week"></div></div>
+  <div class="panel" style="padding:14px;border:1px solid var(--line,#c9d3df);border-radius:10px;background:var(--card,#fff);margin-bottom:14px">
+   <h2 style="margin:0 0 8px;font-size:16px">Grade do semestre <span id="gridSem" style="color:var(--muted,#5d6b82);font-weight:400;font-size:13px"></span></h2>
+   <p class="empty" id="gridEmpty" style="color:var(--muted,#5d6b82);padding:6px 4px 10px;margin:0">Adicione uma disciplina para preencher a grade.</p>
+   <div class="pager" id="pager" style="display:none;gap:10px;align-items:center;justify-content:center;padding:4px 0 10px;font-weight:600"><button id="pgPrev" aria-label="Combinação anterior">‹</button><span id="pgInfo">—</span><button id="pgNext" aria-label="Próxima combinação">›</button></div>
+   <div id="gridwrap" style="overflow:auto;border:1px solid var(--line,#c9d3df);border-radius:8px;background:var(--card,#fff)"><div id="week" style="display:grid;grid-template-columns:46px repeat(6,minmax(116px,1fr));min-width:760px"></div></div>
    <div id="gridMsg"></div>
   </div>
  </div>
 </section>
 </main>
 <script>
-/* Troca de abas independente do script principal: mesmo se os dados ou o
-   app falharem ao carregar, clicar em "Simular matrícula" sempre troca. */
+/* Abas, tema e grade vazia independentes do script principal: mesmo se os
+   dados ou o app falharem (ou vierem de cache antigo), clicar em "Simular
+   matrícula" e em "Tema" sempre funciona, e a grade semanal aparece. */
 (function(){
  function showTab(sim){
   var tf=document.getElementById("tabFlux"),ts=document.getElementById("tabSim");
@@ -85,10 +88,50 @@
  window.showTab=showTab;
  document.getElementById("tabFlux").addEventListener("click",function(){showTab(false)});
  document.getElementById("tabSim").addEventListener("click",function(){showTab(true)});
+
+ /* tema claro/escuro, com a escolha salva no navegador */
+ var btn=document.getElementById("bTheme");
+ if(btn){
+  function effective(){return document.documentElement.dataset.theme||
+   (window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}
+  function apply(t){document.documentElement.dataset.theme=t;
+   btn.setAttribute("aria-pressed",t==="dark"?"true":"false");
+   btn.title=t==="dark"?"Tema escuro ativo — clique para o claro":"Tema claro ativo — clique para o escuro"}
+  apply(effective());
+  btn.addEventListener("click",function(){
+   var n=effective()==="dark"?"light":"dark";apply(n);
+   try{localStorage.setItem("tema",n)}catch(e){}
+  });
+  /* tira um eventual handler duplicado de versão antiga em cache do script
+     principal, senão o clique alternaria duas vezes e pareceria não trocar */
+  function claim(){btn.onclick=null}
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",claim);
+  setTimeout(claim,0);
+ }
+
+ /* grade semanal vazia (seg–sáb × horários) já desenhada; o script
+    principal redesenha por cima ao montar o plano */
+ var week=document.getElementById("week");
+ if(week&&!week.children.length){
+  var dh='style="font-weight:700;text-align:center;padding:8px 4px;border-bottom:1px solid var(--line,#c9d3df);font-size:13px"';
+  var html='<div class="dh" '+dh+'></div>'+
+   ["Segunda","Terça","Quarta","Quinta","Sexta","Sábado"].map(function(d){
+    return '<div class="dh" '+dh+'>'+d+'</div>'}).join("");
+  html+='<div class="tcol" style="position:relative;border-right:1px solid var(--line,#c9d3df);height:609px">';
+  for(var m=450;m<=1320;m+=60){
+   var hh=String(Math.floor(m/60)).padStart(2,"0"),mm=String(m%60).padStart(2,"0");
+   html+='<span class="tlab" style="position:absolute;right:6px;transform:translateY(-50%);font-size:10px;color:var(--muted,#5d6b82);top:'+
+    ((m-450)/870*609)+'px">'+hh+":"+mm+"</span>";
+  }
+  html+="</div>";
+  for(var i=0;i<6;i++)
+   html+='<div class="dcol" style="position:relative;border-right:1px solid var(--line,#c9d3df);height:609px"></div>';
+  week.innerHTML=html;
+ }
 })();
 </script>
-<p class="foot" id="foot"></p>
-<p class="foot" id="foot2"></p>
+<p class="foot" id="foot" style="margin:6px 16px 26px"></p>
+<p class="foot" id="foot2" style="margin:6px 16px 26px"></p>
 <script src="data.js"></script>
 <script src="app.js"></script>
 </body>
