@@ -24,8 +24,8 @@
 </header>
 <div class="prog"><span id="pt"></span> · <span class="plansum" id="planSum"></span><div class="bar"><i id="pb"></i></div></div>
 <nav class="tabs" aria-label="Abas"><div class="row" role="tablist">
- <button class="tab" id="tabFlux" role="tab" aria-selected="true">Fluxograma</button>
- <button class="tab" id="tabSim" role="tab" aria-selected="false">Simular matrícula<span class="badge" id="simBadge" hidden>0</span></button>
+ <button type="button" class="tab" id="tabFlux" role="tab" aria-selected="true" aria-controls="secFlux">Fluxograma</button>
+ <button type="button" class="tab" id="tabSim" role="tab" aria-selected="false" aria-controls="secSim">Simular matrícula<span class="badge" id="simBadge" hidden>0</span></button>
 </div></nav>
 <main>
 <section id="secFlux" role="tabpanel">
@@ -69,6 +69,24 @@
  </div>
 </section>
 </main>
+<script>
+/* Troca de abas independente do script principal: mesmo se os dados ou o
+   app falharem ao carregar, clicar em "Simular matrícula" sempre troca. */
+(function(){
+ function showTab(sim){
+  var tf=document.getElementById("tabFlux"),ts=document.getElementById("tabSim");
+  var sf=document.getElementById("secFlux"),ss=document.getElementById("secSim");
+  if(!tf||!ts||!sf||!ss)return;
+  tf.setAttribute("aria-selected",sim?"false":"true");
+  ts.setAttribute("aria-selected",sim?"true":"false");
+  sf.hidden=!!sim;ss.hidden=!sim;
+  if(sim&&typeof window.renderSim==="function"){try{window.renderSim()}catch(e){}}
+ }
+ window.showTab=showTab;
+ document.getElementById("tabFlux").addEventListener("click",function(){showTab(false)});
+ document.getElementById("tabSim").addEventListener("click",function(){showTab(true)});
+})();
+</script>
 <p class="foot" id="foot"></p>
 <p class="foot" id="foot2"></p>
 <script src="data.js"></script>

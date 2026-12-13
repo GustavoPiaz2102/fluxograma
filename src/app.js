@@ -366,14 +366,15 @@ function paint(){
 
 /* ---------- abas e ações ---------- */
 function switchTab(sim){
- $("tabFlux").setAttribute("aria-selected",!sim);
- $("tabSim").setAttribute("aria-selected",sim);
- $("secFlux").hidden=sim;$("secSim").hidden=!sim;
- if(sim)renderSim();
+ /* a troca em si é do scriptzinho logo após o </main> (window.showTab),
+    que já chama renderSim ao abrir a simulação */
+ if(typeof window.showTab==="function")window.showTab(sim);
+ else{$("tabFlux").setAttribute("aria-selected",!sim);
+  $("tabSim").setAttribute("aria-selected",sim);
+  $("secFlux").hidden=sim;$("secSim").hidden=!sim;
+  if(sim)renderSim()}
  window.scrollTo({top:0,behavior:"smooth"});
 }
-$("tabFlux").onclick=()=>switchTab(false);
-$("tabSim").onclick=()=>switchTab(true);
 $("bClr").onclick=clr;
 $("wrap").onclick=e=>{if(["wrap","cols"].includes(e.target.id)||e.target.classList.contains("col"))clr()};
 (function(){const b=$("bRst");let tm;b.onclick=()=>{
