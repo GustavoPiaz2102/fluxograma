@@ -8,7 +8,7 @@
 <link rel="icon" href="data:,">
 <title>Fluxograma + MatrUFSC · UFSC Joinville</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261213e">
+<link rel="stylesheet" href="styles.css?v=20261213f">
 </head>
 <body>
 <header>
@@ -44,7 +44,7 @@
 </section>
 <section id="secSim" role="tabpanel" hidden>
  <div class="simtools" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:14px 16px 4px">
-  <button id="bAvail" class="primary" title="Adiciona todas as disciplinas disponíveis para cursar, de todas as fases">Montar com as disponíveis</button>
+  <button id="bAvail" class="primary" title="Pega as disciplinas disponíveis de todas as fases e monta a junção sem choque que exclui o mínimo de disciplinas">Montar com as disponíveis</button>
   <label class="chk" style="display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid var(--line,#c9d3df);border-radius:6px;background:var(--card,#fff);cursor:pointer;min-height:36px"><input type="checkbox" id="chkMine" checked style="width:18px;height:18px;margin:0"> Só turmas do meu curso</label>
   <label class="chk" style="display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid var(--line,#c9d3df);border-radius:6px;background:var(--card,#fff);cursor:pointer;min-height:36px"><input type="checkbox" id="chkRooms" style="width:18px;height:18px;margin:0"> Mostrar salas</label>
   <span class="sp" style="flex:1"></span>
@@ -62,7 +62,7 @@
   <div class="panel" style="padding:14px;border:1px solid var(--line,#c9d3df);border-radius:10px;background:var(--card,#fff);margin-bottom:14px">
    <h2 style="margin:0 0 8px;font-size:16px">Disciplinas do plano <span id="planCredits" style="color:var(--muted,#5d6b82);font-weight:400;font-size:13px"></span></h2>
    <div id="planList"><p class="empty" style="color:var(--muted,#5d6b82);padding:14px 4px;margin:0">Nada aqui ainda. Busque uma disciplina acima, use “Montar com as disponíveis” ou adicione pelo painel da disciplina no fluxograma.</p></div>
-   <p class="empty" id="planHint" style="display:none">Desmarque uma turma para excluí-la das combinações (professor, horário ou vagas que você não quer).</p>
+   <p class="empty" id="planHint" style="display:none">Desmarque uma turma para excluí-la das junções (professor, horário ou vagas que você não quer). Se não couber tudo sem choque, a grade mostra a junção que exclui o mínimo de disciplinas.</p>
   </div>
   <div class="panel" style="padding:14px;border:1px solid var(--line,#c9d3df);border-radius:10px;background:var(--card,#fff);margin-bottom:14px">
    <h2 style="margin:0 0 8px;font-size:16px">Grade do semestre <span id="gridSem" style="color:var(--muted,#5d6b82);font-weight:400;font-size:13px"></span></h2>
@@ -135,7 +135,7 @@
 </script>
 <p class="foot" id="foot" style="margin:6px 16px 26px"></p>
 <p class="foot" id="foot2" style="margin:6px 16px 26px"></p>
-<script src="data.js?v=20261213e"></script>
-<script src="app.js?v=20261213e"></script>
+<script src="data.js?v=20261213f"></script>
+<script src="app.js?v=20261213f"></script>
 </body>
 </html>

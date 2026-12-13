@@ -17,6 +17,7 @@ let cur="meca",yr="2016",sem="20271",K=null,M={},G={},gh={},T=0,N=0,msg="";
 let done=new Set(),sel=null,anc=new Set(),des=new Set();
 let offer=null,offerState="loading",offerErr="",byCode=new Map(),byName=new Map(),offerCache={};
 let plan=[],excluded=new Set(),comboIdx=0,combos=[],combosTrunc=false,simMsg="";
+let offerVersion=0,combosMeta=null,combosCacheKey="",cachedItems=[];
 const cols=$("cols"),info=$("info");
 
 /* ---------- tema: tratado no script independente, junto das abas ---------- */
@@ -36,6 +37,7 @@ function isAvail(c){return !done.has(c.id)&&c.p.every(p=>done.has(p))&&c.re<=don
 
 /* ---------- oferta de turmas (MatrUFSC/CAGR) ---------- */
 function parseOffer(json){
+ offerVersion++;
  byCode=new Map();byName=new Map();
  (json.disciplinas||[]).forEach(([code,name,turmas])=>{
   const ts=(turmas||[]).map(t=>({id:t[0],ha:t[1],vo:t[2],voc:t[3],esp:t[4],saldo:t[5],ped:t[6],
@@ -148,25 +150,122 @@ function syncHash(){
 }
 function overlaps(a,b){return a.aulas.some(x=>b.aulas.some(y=>
  x.dia===y.dia&&x.ini<y.ini+y.count*50&&y.ini<x.ini+x.count*50))}
-function computeCombos(){
- combos=[];combosTrunc=false;
- const items=plan.map(code=>{const o=byCode.get(code);if(!o)return null;
-  const{ts}=turmasVisiveis(o);
-  return{code,off:o,ts:ts.filter(t=>!excluded.has(code+"|"+t.id))}}).filter(Boolean);
- if(!items.length)return items;
- if(items.some(i=>!i.ts.length))return items;
- const chosen=[];
- (function dfs(i){
-  if(combos.length>=999){combosTrunc=true;return}
-  if(i===items.length){combos.push(chosen.slice());return}
-  for(const t of items[i].ts){
-   if(chosen.some(c=>overlaps(c.t,t)))continue;
-   chosen.push({code:items[i].code,off:items[i].off,t});dfs(i+1);chosen.pop();
-   if(combosTrunc)return;
+/* Melhor junção: nem sempre cabem todas as disciplinas do plano sem
+   choque, então a busca maximiza quantas entram (mínimo de exclusões),
+   com desempate por mais h/a, menos dias e menos janelas. Devolve todas
+   as junções com esse nº máximo de disciplinas (até 999) para o
+   paginador navegar entre elas — outra junção pode trocar quais ficam
+   de fora. Branch-and-bound com limite de tempo: se estourar, fica a
+   melhor junção encontrada até ali (timedOut avisa na tela). */
+function comboScore(chosen){
+ const byDay={};let ha=0;
+ chosen.forEach(c=>{ha+=c.ha||0;c.t.aulas.forEach(a=>{
+  (byDay[a.dia]=byDay[a.dia]||[]).push([a.ini,a.ini+a.count*50])})});
+ let gap=0;const days=Object.keys(byDay).length;
+ Object.values(byDay).forEach(iv=>{iv.sort((a,b)=>a[0]-b[0]);
+  for(let i=1;i<iv.length;i++)gap+=Math.max(0,iv[i][0]-iv[i-1][1])});
+ return{ha,days,gap};
+}
+function bestCombos(items){
+ const deadline=Date.now()+650;
+ let nodes=0,timedOut=false,trunc=false,best=-1,found=[],seen=new Set();
+ function consider(chosen){
+  if(chosen.length<best)return;
+  const key=chosen.map(c=>c.code+"|"+c.t.id).sort().join(",");
+  if(chosen.length>best){best=chosen.length;found=[];seen=new Set()}
+  if(seen.has(key))return;
+  if(found.length>=999){trunc=true;return}
+  seen.add(key);found.push(chosen.slice());
+ }
+ const fits=(chosen,t)=>!chosen.some(c=>overlaps(c.t,t));
+ /* sementes gulosas em várias ordens: sobem o piso (best) antes da busca
+    exaustiva, o que poda muito; e garantem uma boa junção se o tempo
+    estourar. A turma escolhida é a que menos espalha a semana. */
+ function greedy(order){
+  const chosen=[],groups=new Set();
+  order.forEach(it=>{
+   if(it.group&&groups.has(it.group))return;
+   let cand=null,candKey=null;
+   it.ts.forEach(t=>{if(!fits(chosen,t))return;
+    const s=comboScore(chosen.concat([{code:it.code,off:it.off,t,ha:it.ha}]));
+    const k=s.days*100000+s.gap;
+    if(candKey===null||k<candKey){candKey=k;cand=t}});
+   if(cand){chosen.push({code:it.code,off:it.off,t:cand,ha:it.ha});
+    if(it.group)groups.add(it.group)}
+  });
+  consider(chosen);
+ }
+ const byFewest=items.slice().sort((a,b)=>a.ts.length-b.ts.length||b.ha-a.ha||a.code.localeCompare(b.code));
+ greedy(byFewest);
+ greedy(items.slice().sort((a,b)=>b.ha-a.ha||a.ts.length-b.ts.length));
+ greedy(items.slice().sort((a,b)=>(a.f||99)-(b.f||99)||b.ha-a.ha));
+ let seed=1234567;const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648};
+ for(let s=0;s<12;s++){const o=items.slice();
+  for(let i=o.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[o[i],o[j]]=[o[j],o[i]]}
+  greedy(o)}
+ /* busca exaustiva com poda: teto otimista = já escolhidas + restantes
+    que ainda têm alguma turma compatível (no máximo uma por grupo de
+    escolha). Abaixo do melhor conhecido, corta; igual ao melhor, segue
+    para coletar as junções alternativas. A cada passo ataca a disciplina
+    mais restrita (menos turmas compatíveis), que é onde o choque aperta. */
+ const chosen=[],usedGroups=new Set();
+ (function dfs(rem){
+  if(timedOut)return;
+  if((++nodes&255)===0&&Date.now()>deadline){timedOut=true;return}
+  const feas=[];let bound=chosen.length;const seenGroups=new Set();
+  for(const it of rem){
+   if(it.group&&usedGroups.has(it.group))continue;
+   const tsF=it.ts.filter(t=>fits(chosen,t));
+   if(!tsF.length)continue;
+   feas.push({it,tsF});
+   if(it.group){if(seenGroups.has(it.group))continue;seenGroups.add(it.group)}
+   bound++;
   }
- })(0);
+  if(bound<best)return;
+  if(bound===best&&found.length>=999){trunc=true;return}
+  if(!feas.length){consider(chosen);return}
+  feas.sort((a,b)=>a.tsF.length-b.tsF.length||b.it.ha-a.it.ha);
+  const pick=feas[0],rest=feas.slice(1).map(x=>x.it);
+  for(const t of pick.tsF){
+   chosen.push({code:pick.it.code,off:pick.it.off,t,ha:pick.it.ha});
+   if(pick.it.group)usedGroups.add(pick.it.group);
+   dfs(rest);
+   chosen.pop();if(pick.it.group)usedGroups.delete(pick.it.group);
+   if(timedOut)return;
+  }
+  dfs(rest); /* deixar esta disciplina de fora */
+ })(byFewest);
+ const scored=found.map(c=>({c,s:comboScore(c)}));
+ scored.sort((a,b)=>b.s.ha-a.s.ha||a.s.days-b.s.days||a.s.gap-b.s.gap);
+ return{combos:scored.map(x=>x.c),best:Math.max(best,0),trunc,timedOut,
+  bestHa:scored.length?scored[0].s.ha:0};
+}
+function computeCombos(){
+ const key=[offerVersion,cur,yr,$("chkMine").checked,plan.join(","),
+  [...excluded].sort().join(",")].join("|");
+ if(key===combosCacheKey&&combosMeta)return cachedItems;
+ combosCacheKey=key;
+ const all=plan.map(code=>{const o=byCode.get(code),c=currForOffer(code);
+  if(!o)return{code,off:null,ts:[],ha:c?c.h:0,group:null,f:c?c.f:99,
+   reason:"sem turma ofertada em "+semLabel(sem)};
+  const{ts}=turmasVisiveis(o);
+  const sel=ts.filter(t=>!excluded.has(code+"|"+t.id));
+  return{code,off:o,ts:sel,ha:o.turmas[0]?o.turmas[0].ha:(c?c.h:0),
+   group:c&&G[c.id]?G[c.id]:null,f:c?c.f:99,
+   reason:sel.length?"":"todas as turmas desmarcadas"}});
+ const items=all.filter(i=>i.ts.length);
+ const res=items.length?bestCombos(items)
+  :{combos:[],best:0,trunc:false,timedOut:false,bestHa:0};
+ combos=res.combos;combosTrunc=res.trunc;
+ combosMeta={total:plan.length,withTurma:items.length,best:res.best,
+  bestHa:res.bestHa,timedOut:res.timedOut,forcedOut:all.filter(i=>!i.ts.length)};
  if(comboIdx>=combos.length)comboIdx=0;
- return items;
+ cachedItems=all;
+ return all;
+}
+function labelForCode(code){
+ const o=byCode.get(code),c=currForOffer(code);
+ return (o?o.name:code)+(c?" ("+c.f+"ª fase)":"");
 }
 function colorOf(code){const i=plan.indexOf(code);return PALETTE[(i<0?0:i)%PALETTE.length]}
 
@@ -174,12 +273,16 @@ function renderSimMsg(){$("simMsg").innerHTML=simMsg?`<p class="warn" style="mar
 function renderSim(){
  renderSimMsg();
  const badge=$("simBadge");badge.hidden=!plan.length;badge.textContent=plan.length;
+ const items=computeCombos();
+ const comboNow=combos[comboIdx]||[],inCombo=new Set(comboNow.map(c=>c.code));
+ const comboCredits=Math.round(comboNow.reduce((a,c)=>a+(c.ha||0),0)/18);
  $("planSum").textContent=plan.length?
-  plan.length+" disciplina"+(plan.length>1?"s":"")+" na simulação · "+planCredits()+" créditos ("+semLabel(sem)+")":
+  comboNow.length+" de "+plan.length+" disciplinas sem choque na simulação · "+
+  comboCredits+" créditos ("+semLabel(sem)+")":
   "nenhuma disciplina na simulação";
  $("gridSem").textContent="· "+semLabel(sem)+" · Joinville";
- $("planCredits").textContent=plan.length?"· "+planCredits()+" créditos no total":"";
- const items=computeCombos();
+ $("planCredits").textContent=plan.length?"· "+comboCredits+" créditos na junção mostrada"+
+  (comboNow.length<plan.length?" ("+planCredits()+" no plano todo)":""):"";
  const list=$("planList");
  if(offerState==="loading")list.innerHTML='<p class="empty">Carregando turmas de '+semLabel(sem)+'…</p>';
  else if(offerState==="error")list.innerHTML='<p class="err">'+esc(offerErr)+'</p>';
@@ -190,9 +293,14 @@ function renderSim(){
   const{ts,filtered}=turmasVisiveis(o);
   const preWarn=c&&!done.has(c.id)&&!isAvail(c)?
    `<p class="warn" style="margin:6px 0 0">Pré-requisito ainda não concluído: ${esc(c.p.filter(p=>!done.has(p)).map(nm).join(", ")||"horas exigidas")}.</p>`:"";
+  const selCount=ts.filter(t=>!excluded.has(code+"|"+t.id)).length;
+  const foraWarn=combos.length&&!inCombo.has(code)?
+   `<p class="warn" style="margin:6px 0 0">Fora da junção mostrada na grade — ${selCount?
+    "não coube sem choque de horário com as outras"+(combos.length>1?"; outra junção pode incluí-la":""):
+    "todas as turmas desmarcadas"}.</p>`:"";
   return `<div class="planitem"><div class="head"><div><span class="dot" style="background:${colorOf(code)}"></span><b>${esc(o.name)}</b>
    <small>${esc(code)} · ${o.turmas[0]?o.turmas[0].ha:0} h/a · ${Math.round((o.turmas[0]?o.turmas[0].ha:0)/18)} créditos${c?" · "+c.f+"ª fase do seu curso":" · fora do fluxograma"}</small></div>
-   <button class="rm" data-rm="${esc(code)}">Remover</button></div>${preWarn}
+   <button class="rm" data-rm="${esc(code)}">Remover</button></div>${preWarn}${foraWarn}
    <div class="tlist">${ts.map(t=>{const k=code+"|"+t.id,on=!excluded.has(k);
     return `<label class="${on?"":"off"}"><input type="checkbox" data-turma="${esc(k)}" ${on?"checked":""}>
      <span><b>Turma ${esc(t.id)}</b>${t.curso===COURSE_CODE[cur]?' <span class="st mine">seu curso</span>':""}${t.status?' <span class="st">'+esc(t.status)+"</span>":""}
@@ -228,16 +336,28 @@ function renderGrid(items){
   html+="</div>";
  }
  week.innerHTML=html;
- const noTurma=items&&items.some(i=>!i.ts.length);
+ const inC=new Set(combo.map(c=>c.code));
+ const fora=(items||[]).filter(i=>!inC.has(i.code));
  $("pgInfo").textContent=!plan.length?"sem disciplinas":
-  combos.length?("combinação "+(comboIdx+1)+" de "+combos.length+(combosTrunc?"+":"")+" sem choque"):
-  "nenhuma combinação sem choque";
+  combos.length?("junção "+(comboIdx+1)+" de "+combos.length+(combosTrunc?"+":"")+
+   " · "+combo.length+" de "+plan.length+" disciplinas sem choque"):
+  "nenhuma junção sem choque";
  $("pgPrev").disabled=combos.length<2;$("pgNext").disabled=combos.length<2;
  $("gridMsg").innerHTML=
-  (plan.length&&!combos.length?'<p class="err">'+(noTurma?
-   "Alguma disciplina do plano ficou sem turma selecionada (todas desmarcadas ou filtradas). Reative uma turma para montar a grade.":
-   "As turmas selecionadas sempre chocam entre si. Desmarque turmas conflitantes ou tire uma disciplina do plano.")+"</p>":"")+
-  (combosTrunc?'<p style="color:var(--muted)">Muitas combinações possíveis; mostrando as primeiras 999. Desmarque turmas para afunilar.</p>':"");
+  (plan.length&&!combos.length?'<p class="err">Nenhuma disciplina do plano tem turma selecionada '+
+   "(sem oferta no semestre ou todas desmarcadas). Reative uma turma para montar a grade.</p>":"")+
+  (combos.length&&fora.length?'<p class="warn">Fora desta junção: '+
+   esc(fora.map(i=>labelForCode(i.code)+" ("+(i.reason||(i.group&&
+    (items||[]).some(j=>j.group===i.group&&inC.has(j.code))?
+    "escolha 1 de 2":"choque de horário"))+")").join(", "))+
+   ". "+(combosMeta&&!combosMeta.timedOut?
+    "Com as turmas selecionadas, "+combo.length+" é o máximo sem choque — excluir menos que isso não dá. ":"")+
+   (combos.length>1?"Use ‹ › para ver outras junções com o mesmo nº de disciplinas; pode trocar quais ficam de fora.":"")+"</p>":"")+
+  (combosMeta&&combosMeta.timedOut?'<p style="color:var(--muted)">A busca bateu no limite de tempo: '+
+   "esta é a melhor junção encontrada até aqui, sem garantia de ser o mínimo absoluto de exclusões. "+
+   "Desmarque turmas para afunilar e tente de novo.</p>":"")+
+  (combosTrunc?'<p style="color:var(--muted)">Há pelo menos 999 junções com esse nº de disciplinas; '+
+   "mostrando 999 delas. Desmarque turmas para afunilar.</p>":"");
 }
 
 /* ---------- busca de disciplinas (optativas etc.) ---------- */
@@ -422,19 +542,44 @@ $("bAvail").onclick=()=>{
  const av=Object.values(M).filter(isAvail)
   .sort((a,b)=>a.f-b.f||a.n.localeCompare(b.n,"pt-BR"));
  if(!av.length){simMsg="Nenhuma disciplina disponível agora (tudo concluído ou bloqueado por pré-requisito/horas).";renderSim();return}
- const added=[],ja=[],semTurma=[];
+ const before=plan.length,added=[],ja=[],semTurma=[],seenCodes=new Set();
  av.forEach(c=>{const m=matchCurr(c),rotulo=c.n+" ("+c.f+"ª fase)";
   if(!m)semTurma.push(rotulo);
-  else if(plan.includes(m.offer.code))ja.push(rotulo);
-  else{plan.push(m.offer.code);added.push(rotulo)}});
+  else if(seenCodes.has(m.offer.code))return;
+  else{seenCodes.add(m.offer.code);
+   if(plan.includes(m.offer.code))ja.push(rotulo);
+   else{plan.push(m.offer.code);added.push(rotulo)}}});
  comboIdx=0;savePlan();paint();renderSim();syncHash();
+ /* renderSim já calculou a melhor junção (máximo de disciplinas sem
+    choque); a mensagem conta quantas entraram, quantas ficaram de fora
+    e quais, com o motivo de cada exclusão */
+ const combo=combos[0]||[],inC=new Set(combo.map(c=>c.code));
+ const foraChoque=cachedItems.filter(i=>i.ts.length&&!inC.has(i.code));
+ const foraSemSel=cachedItems.filter(i=>!i.ts.length);
  const fases=[...new Set(av.map(c=>c.f))];
- simMsg="Todas as disponíveis ("+av.length+" disciplina"+(av.length>1?"s":"")+
-  (fases.length>1?", das fases "+fases.join(", "):", da "+fases[0]+"ª fase")+"): "+
-  (added.length?added.join(", ")+" entraram na simulação.":"nenhuma nova para adicionar.")+
-  (ja.length?" Já estavam: "+ja.join(", ")+".":"")+
-  (semTurma.length?" Sem turma em "+semLabel(sem)+": "+semTurma.join(", ")+".":"");
- renderSim();
+ const manual=before-ja.length;
+ simMsg="Disponíveis de todas as fases: "+av.length+" disciplina"+(av.length>1?"s":"")+
+  (fases.length>1?" (fases "+fases.join(", ")+")":" ("+fases[0]+"ª fase)")+
+  (added.length?"; "+added.length+" entraram agora no plano":"; nenhuma nova para adicionar")+
+  (ja.length?"; "+ja.length+" já estavam":"")+
+  (manual>0?"; o plano também tinha "+manual+" disciplina"+(manual>1?"s":"")+
+   " fora das disponíveis, que entrou na conta":"")+". "+
+  (plan.length&&combo.length===plan.length?
+   "Cabem todas: "+combo.length+" de "+plan.length+" sem choque ("+
+   Math.round(combosMeta.bestHa/18)+" créditos).":
+   plan.length?"Melhor junção sem choque: entram "+combo.length+" de "+plan.length+
+   " disciplinas do plano ("+Math.round(combosMeta.bestHa/18)+" créditos); ficam de fora "+
+   (plan.length-combo.length)+".":"")+
+  (foraChoque.length?" Fora nesta junção, por choque de horário: "+
+   foraChoque.map(i=>labelForCode(i.code)).join(", ")+
+   (combos.length>1?". Use ‹ › na grade para ver outras junções com "+combo.length+
+    " disciplinas — pode trocar quais ficam de fora":"")+".":"")+
+  (foraSemSel.length?" Fora por não ter turma selecionada: "+
+   foraSemSel.map(i=>labelForCode(i.code)+" ("+i.reason+")").join(", ")+".":"")+
+  (semTurma.length?" Sem turma em "+semLabel(sem)+": "+semTurma.join(", ")+".":"")+
+  (combosMeta&&combosMeta.timedOut?" A busca bateu no limite de tempo, então essa é a melhor "+
+   "junção encontrada até aqui, sem garantia de ser o mínimo absoluto de exclusões.":"");
+ renderSimMsg();
 };
 $("bCopy").onclick=async()=>{
  const code=plan.length?"#p="+plan.join(",")+"&s="+sem:"";
@@ -454,7 +599,8 @@ $("bImg").onclick=()=>{
  g.fillStyle="#14213a";g.font="600 22px 'IBM Plex Sans',sans-serif";
  g.fillText("Grade do semestre "+semLabel(sem)+" · UFSC Joinville",16,34);
  g.font="14px 'IBM Plex Sans',sans-serif";g.fillStyle="#5d6b82";
- g.fillText(plan.length+" disciplinas · "+planCredits()+" créditos · combinação "+(comboIdx+1)+" de "+combos.length,16,56);
+ g.fillText(combo.length+" de "+plan.length+" disciplinas · "+
+  Math.round(combo.reduce((a,c)=>a+(c.ha||0),0)/18)+" créditos · junção "+(comboIdx+1)+" de "+combos.length,16,56);
  g.strokeStyle="#c9d3df";g.lineWidth=1;
  for(let d=0;d<6;d++){const x=x0+d*cw;
   g.fillStyle="#14213a";g.font="600 15px 'IBM Plex Sans',sans-serif";g.textAlign="center";
