@@ -417,15 +417,22 @@ $("bClearPlan").onclick=()=>{plan=[];excluded=new Set();comboIdx=0;simMsg="Plano
  savePlan();paint();renderSim();syncHash()};
 $("bAvail").onclick=()=>{
  if(!byCode.size){simMsg="Ainda não há dados de turmas carregados, então não dá para montar o plano. Veja o aviso acima da busca e tente de novo.";renderSim();return}
- const av=Object.values(M).filter(isAvail);
+ /* todas as disponíveis, de todas as fases (não só da menor fase):
+    quem tem matéria espalhada pega as liberadas de qualquer fase */
+ const av=Object.values(M).filter(isAvail)
+  .sort((a,b)=>a.f-b.f||a.n.localeCompare(b.n,"pt-BR"));
  if(!av.length){simMsg="Nenhuma disciplina disponível agora (tudo concluído ou bloqueado por pré-requisito/horas).";renderSim();return}
- const fase=Math.min(...av.map(c=>c.f));
- const alvo=av.filter(c=>c.f===fase),added=[],semTurma=[];
- alvo.forEach(c=>{const m=matchCurr(c);
-  if(!m)semTurma.push(c.n);
-  else if(!plan.includes(m.offer.code)){plan.push(m.offer.code);added.push(c.n)}});
+ const added=[],ja=[],semTurma=[];
+ av.forEach(c=>{const m=matchCurr(c),rotulo=c.n+" ("+c.f+"ª fase)";
+  if(!m)semTurma.push(rotulo);
+  else if(plan.includes(m.offer.code))ja.push(rotulo);
+  else{plan.push(m.offer.code);added.push(rotulo)}});
  comboIdx=0;savePlan();paint();renderSim();syncHash();
- simMsg="Disponíveis da "+fase+"ª fase: "+(added.length?added.join(", ")+" entraram na simulação.":"já estavam na simulação.")+
+ const fases=[...new Set(av.map(c=>c.f))];
+ simMsg="Todas as disponíveis ("+av.length+" disciplina"+(av.length>1?"s":"")+
+  (fases.length>1?", das fases "+fases.join(", "):", da "+fases[0]+"ª fase")+"): "+
+  (added.length?added.join(", ")+" entraram na simulação.":"nenhuma nova para adicionar.")+
+  (ja.length?" Já estavam: "+ja.join(", ")+".":"")+
   (semTurma.length?" Sem turma em "+semLabel(sem)+": "+semTurma.join(", ")+".":"");
  renderSim();
 };
