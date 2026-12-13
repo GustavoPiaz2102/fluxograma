@@ -117,6 +117,31 @@ function turmasVisiveis(off){
  if(mine){const own=ts.filter(t=>t.curso===cc);if(own.length)return{ts:own,filtered:true}}
  return{ts,filtered:false};
 }
+/* Turmas equivalentes: mesma disciplina, mesmos horários e mesmos
+   professores — é a mesma aula com várias turmas juntas (ex.: EMB5001
+   01601 e 01604, mesmo professor e horário). Só o "Montar com as
+   disponíveis" trata isso: ele mantém a primeira turma marcada de cada
+   grupo equivalente e desmarca as repetidas, para não gerar junções
+   idênticas variando só o código da turma. As desmarcadas continuam na
+   lista e dá para remarcar; fora do montar, nada muda. */
+function turmaEquivKey(t){
+ const aulas=t.aulas.map(a=>[a.dia,a.ini,a.count])
+  .sort((x,y)=>x[0]-y[0]||x[1]-y[1]||x[2]-y[2]);
+ const profs=t.profs.map(norm).sort();
+ return JSON.stringify([aulas,profs]);
+}
+function desmarcarEquivalentes(code){
+ const o=byCode.get(code);if(!o)return 0;
+ const{ts}=turmasVisiveis(o);
+ const vistas=new Set();let n=0;
+ ts.forEach(t=>{
+  if(excluded.has(code+"|"+t.id))return; /* já desmarcada: respeita */
+  const k=turmaEquivKey(t);
+  if(vistas.has(k)){excluded.add(code+"|"+t.id);n++}
+  else vistas.add(k);
+ });
+ return n;
+}
 function turmaRow(off,t,rooms){
  const cc=COURSE_CODE[cur];
  return `<tr><td><b>${esc(t.id)}</b>${t.curso===cc?' <span class="st mine">seu curso</span>':""}`+
@@ -124,7 +149,6 @@ function turmaRow(off,t,rooms){
   `</td><td>${esc(t.profs.join(", ")||"—")}</td><td>${esc(aulaResumo(t,rooms))}</td>`+
   `<td>${t.voc}/${t.vo}${t.saldo!=null?"<br><small>saldo "+t.saldo+"</small>":""}</td></tr>`;
 }
-
 /* ---------- plano / simulação ---------- */
 function savePlan(){lsSet("simulacao",JSON.stringify({sem,plan,excluded:[...excluded],
  mine:$("chkMine").checked,rooms:$("chkRooms").checked}))}
@@ -549,6 +573,12 @@ $("bAvail").onclick=()=>{
   else{seenCodes.add(m.offer.code);
    if(plan.includes(m.offer.code))ja.push(rotulo);
    else{plan.push(m.offer.code);added.push(rotulo)}}});
+ /* turmas equivalentes (mesma matéria, horário e professor = mesma aula
+    com turmas juntas): mantém a primeira e desmarca as repetidas, para
+    não simular junções idênticas variando só o código da turma. Elas
+    continuam na lista, desmarcadas, e dá para remarcar manualmente. */
+ let equivDesmarcadas=0;
+ seenCodes.forEach(code=>{equivDesmarcadas+=desmarcarEquivalentes(code)});
  comboIdx=0;savePlan();paint();renderSim();syncHash();
  /* renderSim já calculou a melhor junção (máximo de disciplinas sem
     choque); a mensagem conta quantas entraram, quantas ficaram de fora
@@ -577,6 +607,9 @@ $("bAvail").onclick=()=>{
   (foraSemSel.length?" Fora por não ter turma selecionada: "+
    foraSemSel.map(i=>labelForCode(i.code)+" ("+i.reason+")").join(", ")+".":"")+
   (semTurma.length?" Sem turma em "+semLabel(sem)+": "+semTurma.join(", ")+".":"")+
+  (equivDesmarcadas?" Desmarquei "+equivDesmarcadas+" turma(s) equivalente(s) repetida(s) "+
+   "(mesmo horário e professor, mesma aula), mantendo a primeira de cada uma — "+
+   "elas continuam na lista, é só remarcar se quiser.":"")+
   (combosMeta&&combosMeta.timedOut?" A busca bateu no limite de tempo, então essa é a melhor "+
    "junção encontrada até aqui, sem garantia de ser o mínimo absoluto de exclusões.":"");
  renderSimMsg();
